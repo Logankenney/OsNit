@@ -10,7 +10,7 @@
     if (!cv || !window.MeeVela) return; var g = cv.getContext('2d'), t = paused ? 3.2 : (performance.now() - t0) / 1000;
     if (performance.now() > moodUntil) { mood.right = 'down'; mood.bubble = false; }
     mood.load = feedLoad(); mood.alert = OS.brief && OS.brief.findings().some(function (x) { return x[0] === 'hi'; });
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#0c0a1c'; g.fillRect(0, 0, cv.width, cv.height);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#160809'; g.fillRect(0, 0, cv.width, cv.height);
     g.translate(cv.width / 2, y); g.scale(scale, scale);
     try { MeeVela.draw(g, t, 1, mood); } catch (e) { /* the drawing is optional for the page */ }
   }
