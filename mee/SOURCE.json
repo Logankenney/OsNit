@@ -4,9 +4,9 @@
     "bytes": 30709,
     "control": "Jarvis Mee Agents",
     "global": "MeeVela",
-    "mee_rev": 17,
+    "mee_rev": 18,
     "path": "mee/vela.js",
-    "sha256": "3babbb2b01e2ae0c7c2099fb0cd7fd93d8c80ad4be80e64827f758360353bcaa",
+    "sha256": "2211e9127296c39ed47cf50f9190557917f85b65d3bf3a344dd97e76e1f22fb1",
     "source": "docs/Mee Agents/Vela/vela.js"
   }
 }
