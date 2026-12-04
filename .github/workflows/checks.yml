@@ -1,0 +1,41 @@
+name: Checks
+
+# Every pull request: the page's scripts parse, the collector compiles and passes its offline tests, no key or token
+# is committed, and every script the page loads exists.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Scripts parse
+        run: for f in $(find js mee -name '*.js'); do node --check "$f" || exit 1; done
+      - name: Collector compiles and passes its tests
+        run: python3 -m py_compile collector/*.py collector/agents/*.py && python3 -m unittest discover -s tests
+      - name: Every script and stylesheet the page loads exists
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, sys
+          html = pathlib.Path("index.html").read_text()
+          refs = re.findall(r'(?:src|href)="([^"#:?]+\.(?:js|css|svg))"', html)
+          missing = [r for r in refs if not pathlib.Path(r).exists()]
+          print("\n".join(missing) or f"{len(refs)} references OK"); sys.exit(1 if missing else 0)
+          PY
+      - name: No secrets committed
+        run: |
+          if grep -RInE '(api[_-]?key|secret|token)["'\'' ]*[:=]["'\'' ]*[A-Za-z0-9_\-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY' \
+               --exclude-dir=.git --exclude-dir=vendor --exclude-dir=data --exclude=checks.yml .; then
+            echo "Something that looks like a key is committed. Keys belong in Actions secrets only."; exit 1
+          fi
+          echo "No secrets found"
