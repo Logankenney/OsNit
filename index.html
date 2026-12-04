@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OsNit · open-source observational intelligence</title>
+<meta name="description" content="OsNit: a live open-source intelligence picture of the planet. Satellites and who operates them, ships, aircraft, earthquakes, natural events, space weather, launches, near-Earth objects, patents and the news, from public data only.">
+<meta name="theme-color" content="#0a0505">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/osnit.css">
+</head>
+<body>
+<a class="skip" href="#panels">Skip to the intelligence panels</a>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="32" rx="30" ry="10" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-24 32 32)" opacity=".7"/><circle cx="55" cy="21" r="4" fill="currentColor"/><path d="M32 32 L48 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div><h1>OsNit</h1><p class="tag">open-source observational intelligence</p></div>
+  </div>
+  <div class="clock" aria-label="Coordinated Universal Time"><span id="utc">--:--:--</span><small>UTC</small><span id="localt" class="lt"></span></div>
+  <div class="quarantine" title="OsNit is a quarantined Jarvis project: it reads public data only, holds no secrets in this page, and nothing here reaches or writes to any other Jarvis system until Logan releases it.">
+    <span class="dot"></span> QUARANTINED · Jarvis project · public data only
+  </div>
+  <nav class="feeds" id="feedPills" aria-label="Feed status"></nav>
+</header>
+
+<main class="stage">
+  <aside class="layers" aria-label="Map layers">
+    <h2>Layers</h2>
+    <div id="layerList"></div>
+    <div class="view">
+      <h2>View</h2>
+      <label class="tog"><input type="checkbox" id="spin" checked> Auto rotate</label>
+      <label class="tog"><input type="checkbox" id="night" checked> Day and night</label>
+      <label class="tog"><input type="checkbox" id="orbits3d" checked> True altitude (GEO ring)</label>
+      <div class="presets" role="group" aria-label="Look at">
+        <button data-look="0,20">Atlantic</button><button data-look="-100,35">Americas</button><button data-look="20,50">Europe</button>
+        <button data-look="25,61">Baltic</button><button data-look="120,25">Asia Pacific</button><button data-look="0,90">Arctic</button>
+      </div>
+      <button id="locate" class="wide">What is over me?</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </aside>
+
+  <section class="globeWrap" aria-label="Live globe">
+    <canvas id="globe" role="img" aria-label="Rotating globe showing satellites, ships, aircraft, earthquakes and natural events"></canvas>
+    <div class="hud tl" id="hudCounts"></div>
+    <div class="hud bl" id="hudHint">Drag to turn · wheel or pinch to zoom · click anything to inspect · click empty ground for point intelligence</div>
+    <div class="inspect" id="inspect" hidden></div>
+    <div class="search">
+      <input id="satSearch" list="satNames" placeholder="Find a satellite, NORAD id, ship, MMSI or place" aria-label="Search" autocomplete="off">
+      <datalist id="satNames"></datalist>
+    </div>
+  </section>
+
+  <section class="panels" id="panels" aria-label="Intelligence panels">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabBody" id="tabBody"></div>
+  </section>
+</main>
+
+<footer class="ticker" aria-label="Latest events"><div class="tickTrack" id="ticker"></div></footer>
+
+<div class="vela" id="vela">
+  <button class="velaToggle" id="velaToggle" aria-expanded="false" aria-controls="velaPanel">
+    <canvas id="velaPill" width="160" height="160" aria-hidden="true"></canvas><span>Ask Vela</span>
+  </button>
+  <div class="velaPanel" id="velaPanel" hidden>
+    <div class="velaHead">
+      <canvas id="velaStage" width="360" height="360" aria-label="Vela, the OsNit Mee agent"></canvas>
+      <div><strong>Vela · AI agent</strong><small>OsNit's watch officer. Answers only from the feeds on this page.</small>
+        <button id="velaPause" class="mini">Pause animation</button></div>
+    </div>
+    <div class="velaLog" id="velaLog" aria-live="polite"></div>
+    <form id="velaForm" class="velaForm"><input id="velaQ" placeholder="What's overhead? Biggest quake? Next launch? Kp?" aria-label="Ask Vela"><button>Ask</button></form>
+    <div class="chips" id="velaChips"></div>
+  </div>
+</div>
+
+<script src="js/vendor/d3-array.min.js"></script>
+<script src="js/vendor/d3-geo.min.js"></script>
+<script src="js/vendor/topojson-client.min.js"></script>
+<script src="js/vendor/satellite.min.js"></script>
+<script src="mee/vela.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/feeds/satellites.js"></script>
+<script src="js/feeds/vessels.js"></script>
+<script src="js/feeds/aircraft.js"></script>
+<script src="js/feeds/earth.js"></script>
+<script src="js/feeds/space-weather.js"></script>
+<script src="js/feeds/launches.js"></script>
+<script src="js/feeds/neo.js"></script>
+<script src="js/feeds/patents.js"></script>
+<script src="js/feeds/news.js"></script>
+<script src="js/brief.js"></script>
+<script src="js/vela.js"></script>
+<script src="js/app.js"></script>
+<noscript><p class="nojs">OsNit draws its live picture with JavaScript. Turn it on to see the feeds.</p></noscript>
+</body>
+</html>

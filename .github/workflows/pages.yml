@@ -1,0 +1,59 @@
+name: Collect and deploy OsNit to GitHub Pages
+
+# The OsNit collector agents (collector/agents/*.py) read the public feeds a browser cannot, write their snapshots in
+# data/, and the whole site is published from the root of main. Runs on every push to main, every three hours (fresh
+# satellites, aircraft, launches, patents and news) and on demand. A failing agent never fails the build: the site
+# shows it on the Sources tab. Keys come only from this repository's Actions secrets and are never written to a file.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Build and deploy are separate jobs (the GitHub Pages template layout), so the artifact is fully registered before
+  # deploy-pages looks for it.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collector tests (offline)
+        run: python3 -m unittest discover -s tests
+      - name: Run the collector agents
+        env:
+          USPTO_ODP_API_KEY: ${{ secrets.USPTO_ODP_API_KEY }}
+          PATENTSVIEW_API_KEY: ${{ secrets.PATENTSVIEW_API_KEY }}
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: python3 collector/run.py
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

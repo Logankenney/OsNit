@@ -1,0 +1,7 @@
+# Collector snapshots are written at build time by the Pages workflow, never committed
+data/*.json
+data/*.txt
+data/*.tmp
+!data/static/
+__pycache__/
+*.pyc
