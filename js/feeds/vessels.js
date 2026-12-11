@@ -1,0 +1,92 @@
+/* OsNit vessels: live AIS positions and voyage data from Fintraffic's open Digitraffic marine API (the Finnish coastal
+   AIS network: the Baltic and the Gulf of Finland and Bothnia). Refreshed every minute. Agent: OsNit Maritime Analyst
+   (Jarvis role res_os_maritime). Global AIS needs a provider account; see the Sources tab. */
+(function (OS) {
+  'use strict';
+  var LOC = 'https://meri.digitraffic.fi/api/ais/v1/locations', VES = 'https://meri.digitraffic.fi/api/ais/v1/vessels';
+  var V = OS.state.ships = { list: [], meta: {}, updated: 0 };
+  var TYPES = [['cargo', 'Cargo', '#33e0b8'], ['tanker', 'Tanker', '#ff7b6b'], ['passenger', 'Passenger and ferry', '#ffd166'], ['fishing', 'Fishing', '#7fb2ff'],
+    ['tug', 'Tug, pilot, SAR, service', '#c6a6ff'], ['hsc', 'High-speed craft', '#ff9ec4'], ['pleasure', 'Sailing and pleasure', '#9ad8ff'], ['military', 'Military and law enforcement', '#ff5e5e'], ['other', 'Other or unknown', '#8f8ab8']];
+  var TI = {}; TYPES.forEach(function (t, i) { TI[t[0]] = i; });
+  function typeOf(st) {
+    st = +st || 0;
+    if (st >= 70 && st <= 79) return TI.cargo; if (st >= 80 && st <= 89) return TI.tanker; if (st >= 60 && st <= 69) return TI.passenger; if (st === 30) return TI.fishing;
+    if ([31, 32, 33, 34, 50, 51, 52, 53, 54, 58].indexOf(st) >= 0) return TI.tug; if (st >= 40 && st <= 49) return TI.hsc; if (st === 36 || st === 37) return TI.pleasure;
+    if (st === 35 || st === 55) return TI.military; return TI.other;
+  }
+  var NAV = { 0: 'under way using engine', 1: 'at anchor', 2: 'not under command', 3: 'restricted manoeuvrability', 4: 'constrained by draught', 5: 'moored', 6: 'aground', 7: 'engaged in fishing', 8: 'under way sailing', 14: 'AIS-SART active', 15: 'not defined' };
+  V.TYPES = TYPES; V.NAV = NAV;
+  OS.feed('ais', { label: 'Digitraffic AIS (Fintraffic)', short: 'Ships', source: 'https://www.digitraffic.fi/en/marine-traffic/', license: 'Fintraffic / digitraffic.fi, CC BY 4.0' });
+
+  function loadMeta() {
+    return OS.local('vessels-meta.json').then(function (d) { V.meta = d.vessels || {}; })
+      .catch(function () { return OS.fetch(VES, { timeout: 30000 }).then(function (arr) { var m = {}; (arr || []).forEach(function (v) { m[v.mmsi] = [v.name, v.shipType, v.destination, v.callSign, v.imo, v.draught]; }); V.meta = m; }); })
+      .catch(function () { /* positions still show without names */ });
+  }
+  function loadPos() {
+    OS.feedStatus('ais', V.list.length ? 'ok' : 'load');
+    return OS.fetch(LOC, { timeout: 30000, cache: 'no-store' }).then(function (fc) {
+      var out = [], now = Date.now();
+      (fc.features || []).forEach(function (f) {
+        var c = f.geometry && f.geometry.coordinates, p = f.properties || {}; if (!c || Math.abs(c[1]) > 90) return;
+        var age = now - (p.timestampExternal || now); if (age > 6 * 3600000) return;
+        var m = V.meta[f.mmsi] || V.meta[p.mmsi] || [];
+        out.push({ mmsi: f.mmsi || p.mmsi, lon: c[0], lat: c[1], sog: p.sog, cog: p.cog, hdg: p.heading, nav: p.navStat, t: p.timestampExternal, name: m[0] || '', st: m[1], dest: m[2] || '', call: m[3] || '', imo: m[4] || '', draught: m[5], ti: typeOf(m[1]) });
+      });
+      V.list = out; V.updated = now;
+      OS.feedStatus('ais', 'ok', { count: out.length, updated: now, from: 'live', note: 'Finnish coastal AIS network, refreshed each minute' });
+      OS.layerCount('ships', out.length, 'live AIS · Baltic (Fintraffic)'); OS.emit('ships'); OS.emit('redraw'); OS.refreshTab();
+    }).catch(function (e) { OS.feedStatus('ais', V.list.length ? 'stale' : 'err', { note: e.message }); });
+  }
+
+  var xs = new Float32Array(0), ys = new Float32Array(0), drawn = 0;
+  OS.layer({ id: 'ships', label: 'Vessels (AIS)', color: '#33e0b8', order: 2, z: 20,
+    draw: function (g, VW) {
+      var L = V.list, n = L.length; if (xs.length < n) { xs = new Float32Array(n); ys = new Float32Array(n); }
+      var big = VW.zoom > 4;
+      for (var i = 0; i < n; i++) {
+        var s = L[i], p = VW.p3(s.lon, s.lat, 0); xs[i] = -1e4; if (!p[2] || p[3] <= 0) continue; xs[i] = p[0]; ys[i] = p[1];
+        g.fillStyle = TYPES[s.ti][2];
+        if (big && s.sog > 0.5 && s.cog != null) {
+          var a = (s.cog - 90) * Math.PI / 180, r = 5; g.beginPath(); g.moveTo(p[0] + Math.cos(a) * r * 1.6, p[1] + Math.sin(a) * r * 1.6);
+          g.lineTo(p[0] + Math.cos(a + 2.5) * r, p[1] + Math.sin(a + 2.5) * r); g.lineTo(p[0] + Math.cos(a - 2.5) * r, p[1] + Math.sin(a - 2.5) * r); g.closePath(); g.fill();
+        } else { var z = big ? 3.4 : 2; g.fillRect(p[0] - z / 2, p[1] - z / 2, z, z); }
+      }
+      drawn = n;
+    },
+    pick: function (x, y) { var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { V.show(V.list[r.i]); } }; } });
+
+  V.show = function (s) {
+    if (!s) return;
+    OS.inspect('<div class="kind" style="color:' + TYPES[s.ti][2] + '">Vessel · ' + OS.esc(TYPES[s.ti][1]) + '</div><h4>' + OS.esc(s.name || 'MMSI ' + s.mmsi) + '</h4>' +
+      OS.kv([['MMSI', s.mmsi], ['Call sign', s.call], ['IMO', s.imo || ''], ['Position', OS.ll(s.lat, s.lon)], ['Speed', s.sog != null ? OS.num(s.sog, 1) + ' kn' : '–'], ['Course', s.cog != null ? OS.num(s.cog) + '°' : '–'],
+        ['Status', NAV[s.nav] || ''], ['Destination', s.dest], ['Draught', s.draught ? (s.draught / 10).toFixed(1) + ' m' : ''], ['Last report', s.t ? OS.ago(s.t) : ''],
+        ['More', OS.link('https://www.marinetraffic.com/en/ais/details/ships/mmsi:' + encodeURIComponent(s.mmsi), 'look up this MMSI'), true]]));
+    OS.view.select({ draw: function (g, VW) { var p = VW.p3(s.lon, s.lat, 0); if (!p[2]) return; g.beginPath(); g.arc(p[0], p[1], 7 + 3 * Math.sin(Date.now() / 250), 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); } });
+  };
+  V.find = function (q) {
+    q = String(q || '').trim().toUpperCase(); if (!q) return null;
+    return V.list.filter(function (s) { return String(s.mmsi) === q || (s.name && s.name.toUpperCase().indexOf(q) >= 0); })[0] || null;
+  };
+  OS.search = OS.search || []; OS.search.push(function (q) { var s = V.find(q); if (s) { V.show(s); OS.view.goto(s.lon, s.lat, 7); return true; } return false; });
+
+  OS.tab({ id: 'sea', label: 'Maritime', order: 3, badge: function () { return V.list.length ? OS.num(V.list.length) : ''; },
+    render: function () {
+      var L = V.list; if (!L.length) return '<p class="note">Connecting to the Fintraffic AIS feed…</p>';
+      var by = TYPES.map(function () { return 0; }), moving = 0, anch = 0, moored = 0, dest = {};
+      L.forEach(function (s) { by[s.ti]++; if (s.sog > 0.5) moving++; if (s.nav === 1) anch++; if (s.nav === 5) moored++; if (s.dest && s.sog > 0.5) { var d = s.dest.trim().toUpperCase(); if (d) dest[d] = (dest[d] || 0) + 1; } });
+      var fast = L.filter(function (s) { return s.sog > 0.5 && s.sog < 60; }).sort(function (a, b) { return b.sog - a.sog; }).slice(0, 8);
+      var big = L.filter(function (s) { return s.draught; }).sort(function (a, b) { return b.draught - a.draught; }).slice(0, 6);
+      var row = function (s) { return '<li data-goto="' + s.lon + ',' + s.lat + ',7" onclick="OS.state.ships.show(OS.state.ships.find(\'' + s.mmsi + '\'))"><span class="m" style="color:' + TYPES[s.ti][2] + '">' + OS.num(s.sog, 1) + '</span><span>' + OS.esc(s.name || 'MMSI ' + s.mmsi) + '<small>' + OS.esc(TYPES[s.ti][1]) + (s.dest ? ' → ' + OS.esc(s.dest) : '') + '</small></span><span class="r">kn</span></li>'; };
+      return '<div class="card"><h3>Baltic maritime picture</h3><div class="big">' +
+        '<div class="stat"><b>' + OS.num(L.length) + '</b><span>vessels reporting</span></div><div class="stat cool"><b>' + OS.num(moving) + '</b><span>under way</span></div>' +
+        '<div class="stat"><b>' + OS.num(anch) + '</b><span>at anchor</span></div><div class="stat"><b>' + OS.num(moored) + '</b><span>moored</span></div></div>' +
+        '<button data-goto="24,60.5,6">Fly to the Gulf of Finland</button><p class="src">Live AIS from Fintraffic\'s Digitraffic (CC BY 4.0), updated ' + OS.ago(V.updated) + '. Coverage: the Finnish coastal AIS network.</p></div>' +
+        '<div class="card"><h3>By vessel type</h3>' + OS.bars(TYPES.map(function (t, i) { return [t[1], by[i], t[2]]; }).filter(function (r) { return r[1]; }).sort(function (a, b) { return b[1] - a[1]; })) + '</div>' +
+        '<div class="card"><h3>Fastest now</h3><ul class="list">' + fast.map(row).join('') + '</ul></div>' +
+        (big.length ? '<div class="card"><h3>Deepest draught</h3><ul class="list">' + big.map(function (s) { return '<li data-goto="' + s.lon + ',' + s.lat + ',7"><span class="m">' + (s.draught / 10).toFixed(1) + '</span><span>' + OS.esc(s.name || s.mmsi) + '<small>' + OS.esc(TYPES[s.ti][1]) + '</small></span><span class="r">m</span></li>'; }).join('') + '</ul></div>' : '') +
+        '<div class="card"><h3>Where they are heading</h3>' + OS.bars(Object.keys(dest).map(function (k) { return [k, dest[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12)) + '<p class="src">Destinations as typed by the crews (AIS voyage data).</p></div>';
+    } });
+
+  OS.on('boot', function () { loadMeta().then(loadPos); setInterval(loadPos, 60000); setInterval(loadMeta, 30 * 60000); });
+})(window.OS);

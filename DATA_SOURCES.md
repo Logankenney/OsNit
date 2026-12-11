@@ -1,0 +1,25 @@
+# Data sources
+
+Every feed is public. "Live" feeds are read by your browser directly from the publisher; "collector" feeds are read by
+the collector agents in GitHub Actions every three hours and served from `data/`.
+
+| Feed | Publisher | How | Licence and terms |
+|---|---|---|---|
+| Active satellites (TLE) | CelesTrak GP, `gp.php?GROUP=active` | collector (`tle`), live fallback | Free public data; please cache (CelesTrak asks for no more than one download per update) |
+| Satellite catalogue | CelesTrak SATCAT, `satcat.csv` | collector (`satcat`), live fallback | Free public data |
+| New in orbit, 30 days | CelesTrak GP, `GROUP=last-30-days` | live, collector fallback (`last30`) | Free public data |
+| Vessels (AIS) | Fintraffic Digitraffic Marine | live positions, collector names (`vessels`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
+| Aircraft (ADS-B) | The OpenSky Network; adsb.lol | collector (`aircraft`) | OpenSky: non-commercial research use with credit; adsb.lol: ODbL |
+| Earthquakes | USGS Earthquake Hazards Program | live | US public domain |
+| Natural events | NASA EONET v3 | live | US public domain |
+| US warnings | NOAA National Weather Service | live | US public domain |
+| Space weather | NOAA SWPC (Kp, scales, GOES X-rays, aurora) | live; solar wind collector (`solarwind`) | US public domain |
+| Launches | The Space Devs, Launch Library 2 | collector (`launches`), live fallback | Free tier, 15 calls an hour; credit The Space Devs |
+| Asteroids | NASA NeoWs | collector (`neo`), live fallback | US public domain; NASA API terms |
+| Weather on click | Open-Meteo | live | CC BY 4.0 |
+| Patents | USPTO Open Data Portal | collector (`patents`), needs `USPTO_ODP_API_KEY` | US public data; USPTO API terms |
+| News pulse | The GDELT Project, DOC 2.0 API | collector (`news`) | Free and open with credit; one call every five seconds |
+| Map | Natural Earth via world-atlas | bundled | Public domain / ISC |
+
+Feeds tried and not used from the browser because they do not allow cross-origin reads: OpenSky, adsb.lol, GDELT,
+PatentsView, SWPC solar wind, JPL CAD, GDACS, NASA FIRMS. The collector reads the ones OsNit uses.

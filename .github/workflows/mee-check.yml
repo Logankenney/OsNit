@@ -1,0 +1,52 @@
+name: Mee agent copy check
+
+# This site's Mee agents are drawn by the scripts in mee/, copies published from Jarvis (Jarvis Mee Agents is the
+# control copy: every Mee agent lives in Jarvis and is copied from there). This check fails if the code in a mee/
+# script no longer matches the SHA-256 that mee/SOURCE.json names, so a copy cannot be edited on this site.
+# Change the agent in Jarvis and republish. This file itself comes from Jarvis (docs/Mee Agents/mee-site-check.yml).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check mee/ against SOURCE.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          MARK = b"// ---- end of the Jarvis publishing header ----\n"
+          # Bytes with LF line endings, exactly as Jarvis hashes them.
+          recs = json.loads(pathlib.Path("mee/SOURCE.json").read_text(encoding="utf-8"))
+          bad = []
+          if not isinstance(recs, dict) or not recs:
+              bad.append("mee/SOURCE.json names no published copy")
+              recs = {}
+          named = set()
+          for name, rec in recs.items():
+              path = pathlib.Path(rec["path"])
+              named.add(path.as_posix())
+              if not path.is_file():
+                  bad.append(f"{name}: {rec['path']} is missing")
+                  continue
+              data = path.read_bytes().replace(b"\r\n", b"\n")
+              i = data.find(MARK)
+              got = hashlib.sha256(data[i + len(MARK):]).hexdigest() if i >= 0 else "no publishing header"
+              if got != rec["sha256"]:
+                  bad.append(f"{name}: {rec['path']} is not the copy Jarvis published (sha256 {got}, SOURCE.json says {rec['sha256']})")
+              elif rec["sha256"].encode() not in data[:i]:
+                  bad.append(f"{name}: the publishing header of {rec['path']} does not name its SHA-256")
+          # Every script in mee/ must be a published copy: removing a record, or adding a script, does not get past the check.
+          for f in sorted(pathlib.Path("mee").rglob("*.js")):
+              if f.as_posix() not in named:
+                  bad.append(f"{f.as_posix()} is not named in mee/SOURCE.json")
+          print("\n".join(bad) if bad else "Mee agent copies match Jarvis: " + ", ".join(sorted(recs)))
+          sys.exit(1 if bad else 0)
+          PY

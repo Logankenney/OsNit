@@ -1,2 +1,56 @@
 # OsNit
-OsNit: open-source observational intelligence dashbord. Satellites, vessels, patents, quakes, space weater. Public data only. A quarantined Jarvis project.
+
+**Open-source observational intelligence: the planet, live, from public data.** https://logankenney.github.io/OsNit/
+
+One board for what can be observed about the Earth right now: every active satellite moving in real time and how space
+is used, ships on open AIS, aircraft, earthquakes, storms, wildfires and volcanoes, space weather and the aurora,
+the launch manifest, asteroid close approaches, new patents in the technologies that watch the Earth, and the news
+pulse. On a 3D globe with a written situation brief, and Vela, an AI watch officer that answers from the page and
+names the source of every answer.
+
+> **Quarantined.** OsNit is a quarantined project of Jarvis, Logan's agent system. See [QUARANTINE.md](QUARANTINE.md).
+
+## What it shows
+
+| Tab | What | Source |
+|---|---|---|
+| Brief | PRIORITY, WATCH and ROUTINE findings from every feed, each naming its feed; what changed since your last visit | all |
+| Space | ~13,000 active satellites by class (Starlink, OneWeb, Kuiper, Chinese LEO, stations, navigation, weather, imaging, comms, military, science); orbit regimes, operators, launches per year, launch sites, new objects; ISS | CelesTrak GP and SATCAT, SGP4 (satellite.js) |
+| Maritime | ~1,000 vessels on the Finnish coastal AIS network with type, status, speed and destination | Fintraffic Digitraffic |
+| Air | An ADS-B snapshot with emergency squawks flagged | The OpenSky Network, else adsb.lol |
+| Earth | M2.5+ earthquakes (7 days), open natural events, US extreme and severe warnings | USGS, NASA EONET, NWS |
+| Space weather | Kp, NOAA R/S/G scales, X-ray flares, solar wind, aurora oval | NOAA SWPC |
+| Launches | The manifest with a countdown, pads and recent results | Launch Library 2 |
+| Asteroids | Close approaches in the next 7 days | NASA NeoWs |
+| Patents | New US grants in seven watched technologies | USPTO Open Data Portal (needs a key) |
+| News pulse | World coverage of the watched topics, last 24 h | GDELT |
+| Sources | Every feed's status, licence and age; each collector agent's last run | all |
+
+Click anywhere on the globe for point intelligence (sun, weather, satellites overhead, the next ISS pass, nearest quake,
+vessel and aircraft), or press **What is over me?**
+
+## How it works
+
+A static site (no build step, no framework, no tracking) plus **collector agents** (`collector/agents/*.py`, Python
+stdlib) that GitHub Actions runs every three hours to read the feeds a browser cannot (no CORS, or a key) and write
+snapshots in `data/`. Everything else is read live by your browser. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[DATA_SOURCES.md](DATA_SOURCES.md) and [AGENTS.md](AGENTS.md).
+
+```
+python3 collector/run.py                  # write data/ (needs the network)
+python3 -m http.server 8000               # then open http://localhost:8000
+python3 -m unittest discover -s tests     # offline collector tests
+```
+
+## Deploying
+
+`main` is published by `.github/workflows/pages.yml` (Settings, Pages, Source: GitHub Actions). Every change comes as a
+pull request; `checks.yml` and `mee-check.yml` run on it. Optional Actions secrets: `USPTO_ODP_API_KEY` (patents),
+`NASA_API_KEY`, `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET`. See [SECURITY.md](SECURITY.md).
+
+## Use
+
+For information and research. Positions can be late, wrong or spoofed; AIS and ADS-B are self-reported. Not for
+navigation, safety-of-life or emergency decisions: use the official services.
+
+Vela's drawing (`mee/vela.js`) is published from Jarvis and checked by `mee-check.yml`; change it in Jarvis, not here.
