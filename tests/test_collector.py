@@ -3,6 +3,7 @@ shape the site reads, and a failing agent writes {"status": ...} without stoppin
 
     python3 -m unittest discover -s tests -v      (from the repository root; stdlib only)
 """
+import gzip
 import json
 import sys
 import tempfile
@@ -54,12 +55,16 @@ def answers(url, **kw):
     if "opensky-network.org/api" in url:
         st = [["abc123", "DAL1  ", "United States", 1764850000, 1764850000, -84.4, 33.6, 10000.0, False, 230.0, 90.0, 0.0, None, 10100.0, "7700", False, 0]] * 120
         return json.dumps({"time": 1764850000, "states": st}).encode()
-    if "plasma-1-day" in url:
-        return json.dumps([["time_tag", "density", "speed", "temperature"], ["2026-12-04 10:00:00.000", "5.1", "420.5", "90000"], ["2026-12-04 11:00:00.000", "6.0", "450.0", "95000"]]).encode()
-    if "mag-1-day" in url:
-        return json.dumps([["time_tag", "bx_gsm", "by_gsm", "bz_gsm", "lon_gsm", "lat_gsm", "bt"], ["2026-12-04 11:00:00.000", "1", "2", "-7.5", "0", "0", "8"]]).encode()
+    if "rtsw_wind_1m" in url:   # newest first, several spacecraft per minute; only the active one is live
+        return (json.dumps([{"time_tag": "2026-12-04T11:00:30", "active": False, "source": "ACE", "proton_speed": 377.7, "proton_density": 1.0, "proton_temperature": 50000},
+                            {"time_tag": "2026-12-04T11:00:00", "active": True, "source": "SOLAR1", "proton_speed": 450.0, "proton_density": 6.0, "proton_temperature": 95000},
+                            {"time_tag": "2026-12-04T10:00:00", "active": True, "source": "SOLAR1", "proton_speed": 420.5, "proton_density": 5.1, "proton_temperature": 90000}]) + "\x00\x00").encode()
+    if "rtsw_mag_1m" in url:
+        return json.dumps([{"time_tag": "2026-12-04T11:00:40", "active": False, "source": "ACE", "bz_gsm": 3.0, "bt": 4.0},
+                           {"time_tag": "2026-12-04T11:00:00", "active": True, "source": "SOLAR1", "bz_gsm": -7.5, "bt": 8.0}]).encode()
     if "digitraffic" in url:
-        return json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode()
+        assert kw["headers"]["Accept-Encoding"] == "gzip"
+        return gzip.compress(json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode())
     if "gdeltproject" in url:
         return json.dumps({"articles": [{"url": "https://example.org/a", "title": "Satellite launched", "domain": "example.org", "sourcecountry": "United States", "language": "English", "seendate": "20261204T101500Z"},
                                         {"url": "https://example.org/b", "title": "Satellite launched", "domain": "example.org"}]}).encode()
@@ -104,7 +109,7 @@ class CollectorTest(unittest.TestCase):
         air = self.load("aircraft.json")
         self.assertEqual(len(air["states"][0]), 11)
         self.assertEqual(air["states"][0][10], "7700")
-        self.assertEqual(self.load("solarwind.json")["latest"], {"time": "2026-12-04 11:00:00.000", "speed": 450.0, "density": 6.0, "temperature": 95000.0, "bz": -7.5, "bt": 8.0})
+        self.assertEqual(self.load("solarwind.json")["latest"], {"time": "2026-12-04T11:00:00", "speed": 450.0, "density": 6.0, "temperature": 95000.0, "bz": -7.5, "bt": 8.0, "spacecraft": "SOLAR1"})
         self.assertEqual(self.load("vessels-meta.json")["vessels"]["230000001"][0], "BALTIC STAR")
         pat = self.load("patents.json")
         self.assertEqual(pat["status"], "ok")

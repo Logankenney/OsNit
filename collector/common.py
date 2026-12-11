@@ -6,6 +6,7 @@ is the only way an agent reaches the network, so the tests can hand it recorded 
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
@@ -27,7 +28,8 @@ def iso(dt: datetime) -> str:
 
 
 def http_get(url: str, headers: dict | None = None, timeout: int = 60, data: bytes | None = None, tries: int = 3) -> bytes:
-    """GET (or POST when data is given) with a polite User-Agent, gzip off, and two retries with backoff on 429/5xx."""
+    """GET (or POST when data is given) with a polite User-Agent and two retries with backoff on 429/5xx. A gzip reply
+    (asked for by an agent that sends Accept-Encoding: gzip, as Digitraffic requires) is unpacked by Ctx."""
     h = {"User-Agent": UA, "Accept": "*/*"}
     h.update(headers or {})
     last: Exception | None = None
@@ -53,11 +55,16 @@ class Ctx:
     now: datetime = field(default_factory=utcnow)
     sleep: Callable[[float], None] = time.sleep
 
+    def body(self, url: str, **kw) -> bytes:
+        b = self.get(url, **kw)
+        return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
+
     def json(self, url: str, **kw):
-        return json.loads(self.get(url, **kw).decode("utf-8"))
+        # NOAA sometimes pads a file with NUL bytes, which a strict parser refuses
+        return json.loads(self.body(url, **kw).decode("utf-8").rstrip("\x00 \r\n\t"))
 
     def text(self, url: str, **kw) -> str:
-        return self.get(url, **kw).decode("utf-8", "replace")
+        return self.body(url, **kw).decode("utf-8", "replace")
 
 
 class Unavailable(Exception):

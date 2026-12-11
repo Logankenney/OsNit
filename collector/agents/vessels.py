@@ -5,7 +5,8 @@ from common import Ctx, iso
 NAME = "vessels"
 FILES = ["vessels-meta.json"]
 SOURCE = "https://meri.digitraffic.fi/api/ais/v1/vessels"
-HEADERS = {"Digitraffic-User": "OsNit/1.0", "Accept-Encoding": "identity"}
+# Digitraffic refuses uncompressed requests (HTTP 406) since 2020; common.http_get unpacks the gzip reply
+HEADERS = {"Digitraffic-User": "OsNit/1.0", "Accept-Encoding": "gzip"}
 
 
 def run(ctx: Ctx):
