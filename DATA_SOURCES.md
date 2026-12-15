@@ -23,3 +23,8 @@ the collector agents in GitHub Actions every three hours and served from `data/`
 
 Feeds tried and not used from the browser because they do not allow cross-origin reads: OpenSky, adsb.lol, GDELT,
 PatentsView, SWPC solar wind, JPL CAD, GDACS, NASA FIRMS. The collector reads the ones OsNit uses.
+
+## Read by the collector for the integration API
+
+- **USGS earthquakes, M4.5+ in the last day** (`earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson`), public domain. Agent `quakes`.
+- **NOAA SWPC planetary K index** (`services.swpc.noaa.gov/products/noaa-planetary-k-index.json`), public domain. Agent `kp`.

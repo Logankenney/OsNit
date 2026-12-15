@@ -65,6 +65,11 @@ def answers(url, **kw):
     if "digitraffic" in url:
         assert kw["headers"]["Accept-Encoding"] == "gzip"
         return gzip.compress(json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode())
+    if "earthquake.usgs.gov" in url:
+        return json.dumps({"features": [{"id": "us1", "properties": {"mag": 6.24, "place": "100 km S of Somewhere", "time": 1764846000000, "tsunami": 1, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us1"}, "geometry": {"coordinates": [142.1234, -5.5, 35.02]}},
+                                        {"id": "us2", "properties": {"mag": 4.7, "place": "Elsewhere", "time": 1764842000000, "tsunami": 0, "url": ""}, "geometry": {"coordinates": [10.0, 20.0, None]}}]}).encode()
+    if "noaa-planetary-k-index" in url:   # the 2026 object rows; the old header-row shape is covered in its own test
+        return json.dumps([{"time_tag": "2026-12-04T06:00:00", "Kp": 3.33}, {"time_tag": "2026-12-04T09:00:00", "Kp": 5.67}]).encode()
     if "gdeltproject" in url:
         return json.dumps({"articles": [{"url": "https://example.org/a", "title": "Satellite launched", "domain": "example.org", "sourcecountry": "United States", "language": "English", "seendate": "20261204T101500Z"},
                                         {"url": "https://example.org/b", "title": "Satellite launched", "domain": "example.org"}]}).encode()
@@ -119,6 +124,68 @@ class CollectorTest(unittest.TestCase):
         st = self.load("status.json")
         self.assertEqual([a["agent"] for a in st["agents"]], collector.AGENTS)
 
+    def test_the_integration_api_is_built_from_the_snapshots(self):
+        collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key"}))
+        idx = self.load("api/v1/index.json")
+        self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
+        self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
+        self.assertEqual(len(idx["feeds"]), 13)
+        self.assertTrue(all(f["url"].startswith("https://logankenney.github.io/OsNit/data/") and f["bytes"] > 0 for f in idx["feeds"]))
+        ev = self.load("api/v1/events.json")
+        self.assertEqual(ev["count"], len(ev["events"]))
+        keys = {"id", "kind", "level", "time", "title", "detail", "lat", "lon", "source", "feed", "url"}
+        self.assertTrue(all(set(e) == keys and e["kind"] in idx["kinds"] and e["level"] in idx["levels"] for e in ev["events"]))
+        self.assertEqual([e["level"] for e in ev["events"]], sorted((e["level"] for e in ev["events"]), key=idx["levels"].index))
+        first = ev["events"][0]
+        quake = [e for e in ev["events"] if e["kind"] == "earthquake"][0]
+        self.assertEqual((quake["level"], quake["lat"], quake["lon"], quake["time"]), ("hi", -5.5, 142.123, "2025-12-04T11:00:00Z"))
+        self.assertIn("Tsunami flag set", quake["detail"])
+        kinds = {e["kind"] for e in ev["events"]}
+        self.assertTrue({"earthquake", "geomagnetic", "solar_wind", "aircraft_emergency", "launch", "near_earth_object", "patent", "news"} <= kinds)
+        storm = [e for e in ev["events"] if e["kind"] == "geomagnetic"][0]
+        self.assertEqual((storm["level"], storm["title"]), ("hi", "Geomagnetic storm, Kp 5.7 (G1)"))
+        self.assertEqual(len({e["id"] for e in ev["events"]}), len(ev["events"]))
+        self.assertTrue(all(len(e["time"]) == 20 and e["time"].endswith("Z") for e in ev["events"]), [e["time"] for e in ev["events"]])
+        br = self.load("api/v1/brief.json")
+        self.assertEqual(sum(br["counts"].values()), ev["count"])
+        self.assertEqual(br["feeds"], {"ok": 13, "stale": 0, "total": 13})
+        self.assertEqual(br["lines"][0]["id"], first["id"])
+
+    def test_kp_reads_the_old_header_row_shape_too(self):
+        from agents import kp
+        r = kp.rows([["time_tag", "Kp", "a_running", "station_count"], ["2026-12-04 09:00:00.000", "4.33", "20", "8"]])
+        self.assertEqual(r, [{"time": "2026-12-04 09:00:00.000", "kp": 4.33}])
+        self.assertEqual([kp.g_scale(k) for k in (4.9, 5, 6.3, 9)], [0, 1, 2, 5])
+
+    def test_a_failing_agent_keeps_the_last_published_file_marked_stale(self):
+        def celestrak_down(url, **kw):
+            if "logankenney.github.io/OsNit/data/last30.json" in url:
+                return json.dumps({"built": "2026-12-04T09:00:00Z", "objects": [{"OBJECT_ID": "2026-249A"}]}).encode()
+            if "logankenney.github.io/OsNit/data/tle-active.txt" in url:
+                return ("ISS (ZARYA)\n1 25544U 98067A   26338.5 .0001 0 0 0 0 9990\n2 25544 51.6 0 0 0 0 15.5 0\n" * 5).encode()
+            if "celestrak" in url:
+                raise TimeoutError("timed out")
+            return answers(url, **kw)
+        rep = collector.run(["tle", "last30", "neo"], self.out, ctx(get=celestrak_down))
+        self.assertEqual([(a["status"], a["ok"]) for a in rep["agents"]], [("stale", False), ("stale", False), ("ok", True)])
+        old = self.load("last30.json")
+        self.assertEqual((old["stale"], old["built"], old["objects"][0]["OBJECT_ID"]), (True, "2026-12-04T09:00:00Z", "2026-249A"))
+        self.assertIn("timed out", old["stale_note"])
+        self.assertIn("1 25544U", (self.out / "tle-active.txt").read_text())
+        idx = self.load("api/v1/index.json")
+        self.assertEqual({f["id"]: (f["status"], f["stale"]) for f in idx["feeds"] if f["id"] in ("tle", "last30", "neo")},
+                         {"tle": ("stale", True), "last30": ("stale", True), "neo": ("ok", False)})
+        self.assertIn("collector", {e["kind"] for e in self.load("api/v1/events.json")["events"]})
+
+    def test_an_agent_out_of_time_stops_instead_of_holding_the_build(self):
+        import time as _t
+        from common import Ctx as C, http_get
+        c = C(get=answers, env={}, now=NOW, sleep=lambda s: None, deadline=_t.time() - 5)
+        with self.assertRaises(TimeoutError):
+            c.json("https://api.gdeltproject.org/api/v2/doc/doc?x")
+        with self.assertRaises(TimeoutError):   # the real getter makes no request once the deadline has passed
+            http_get("https://example.invalid/", deadline=_t.time() - 5)
+
     def test_patents_without_a_key_says_so(self):
         rep = collector.run(["patents"], self.out, ctx())
         self.assertEqual(rep["agents"][0]["status"], "needs_key")
@@ -150,7 +217,7 @@ class CollectorTest(unittest.TestCase):
 
     def test_no_secret_is_written(self):
         collector.run(["patents"], self.out, ctx({"USPTO_ODP_API_KEY": "test-key"}))
-        for p in self.out.iterdir():
+        for p in (q for q in self.out.rglob("*") if q.is_file()):
             self.assertNotIn("test-key", p.read_text())
 
 

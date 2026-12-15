@@ -5,3 +5,4 @@ data/*.tmp
 !data/static/
 __pycache__/
 *.pyc
+data/api/

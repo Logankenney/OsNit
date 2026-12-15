@@ -36,6 +36,17 @@ stdlib) that GitHub Actions runs every three hours to read the feeds a browser c
 snapshots in `data/`. Everything else is read live by your browser. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [DATA_SOURCES.md](DATA_SOURCES.md) and [AGENTS.md](AGENTS.md).
 
+## Integration API
+
+OsNit also publishes what it knows as data, for other systems to read: `data/api/v1/index.json` (every feed and its
+health), `events.json` (one normalized, levelled list of events) and `brief.json`. Static JSON, open to any origin,
+read-only, versioned. See [docs/API.md](docs/API.md), or the API tab on the site.
+
+## When a publisher is slow
+
+Every collector agent has a time budget and the whole run stops itself after 13 minutes. An agent that fails keeps the
+last published copy of its files, marked `stale`, so one publisher's bad hour does not blank a panel or cancel a build.
+
 ```
 python3 collector/run.py                  # write data/ (needs the network)
 python3 -m http.server 8000               # then open http://localhost:8000
