@@ -45,7 +45,7 @@
   <section class="globeWrap" aria-label="Live globe">
     <canvas id="globe" role="img" aria-label="Rotating globe showing satellites, ships, aircraft, earthquakes and natural events"></canvas>
     <div class="hud tl" id="hudCounts"></div>
-    <div class="hud bl" id="hudHint">Drag to turn · wheel or pinch to zoom · click anything to inspect · click empty ground for point intelligence</div>
+    <div class="hud bl" id="hudHint">Drag to turn · wheel or pinch to zoom · click or tap a ship, plane, satellite or quake for details · empty ground for point intelligence</div>
     <div class="inspect" id="inspect" hidden></div>
     <div class="search">
       <input id="satSearch" list="satNames" placeholder="Find a satellite, NORAD id, ship, MMSI or place" aria-label="Search" autocomplete="off">
@@ -86,6 +86,7 @@
 <script src="js/charts.js"></script>
 <script src="js/globe.js"></script>
 <script src="js/feeds/satellites.js"></script>
+<script src="js/feeds/lookup.js"></script>
 <script src="js/feeds/vessels.js"></script>
 <script src="js/feeds/aircraft.js"></script>
 <script src="js/feeds/earth.js"></script>

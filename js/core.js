@@ -79,6 +79,46 @@
     renderLayers(); return spec;
   };
   OS.layerCount = function (id, n, sub) { var l = OS.layers.filter(function (x) { return x.id === id; })[0]; if (l) { l.count = n; if (sub != null) l.sub = sub; renderLayers(); } };
+  // A clickable point layer for a simple feed (trucks, stations, buoys...): give it the list and how to read each item,
+  // and it draws the marks, finds them under a click or tap, rings the chosen one and opens its details.
+  //   OS.pointLayer({ id, label, color, order, z, list: () => [...], lon: o => .., lat: o => .., title: o => '..',
+  //     show: o => OS.inspect(OS.details({...})),   // optional: alt (km), heading (deg), color, sub, kind, size
+  //   })
+  OS.pointLayer = function (spec) {
+    var xs = new Float32Array(0), ys = new Float32Array(0), n = 0, items = [];
+    function col(o) { return spec.colorOf ? spec.colorOf(o) || spec.color : spec.color; }
+    var l = {};
+    Object.keys(spec).forEach(function (k) { l[k] = spec[k]; });
+    l.draw = function (g, V) {
+      items = spec.list() || []; n = items.length; if (xs.length < n) { xs = new Float32Array(n); ys = new Float32Array(n); }
+      var big = V.zoom > (spec.arrowZoom || 3), r = Math.min(8, 3 + V.zoom * 0.3), q = spec.size || (V.zoom > 1.6 ? 3.4 : 2.8);
+      g.strokeStyle = 'rgba(5,6,20,.85)'; g.lineWidth = 1;
+      for (var i = 0; i < n; i++) {
+        var o = items[i], p = V.p3(spec.lon(o), spec.lat(o), spec.alt ? spec.alt(o) || 0 : 0); xs[i] = -1e4;
+        if (!p[2] || p[3] <= 0) continue; xs[i] = p[0]; ys[i] = p[1]; g.fillStyle = col(o);
+        var h = spec.heading ? spec.heading(o) : null;
+        if (big && h != null) { var a = (h - 90) * Math.PI / 180; g.beginPath(); g.moveTo(p[0] + Math.cos(a) * r * 1.6, p[1] + Math.sin(a) * r * 1.6);
+          g.lineTo(p[0] + Math.cos(a + 2.5) * r, p[1] + Math.sin(a + 2.5) * r); g.lineTo(p[0] + Math.cos(a - 2.5) * r, p[1] + Math.sin(a - 2.5) * r); g.closePath(); g.fill(); g.stroke(); }
+        else { g.fillRect(p[0] - q / 2, p[1] - q / 2, q, q); if (big) g.strokeRect(p[0] - q / 2, p[1] - q / 2, q, q); }
+      }
+    };
+    l.hits = function () { return { xs: xs, ys: ys, n: n }; };
+    l.describe = function (i) {
+      var o = items[i]; if (!o) return null;
+      return { kind: spec.kind || spec.label, color: col(o), title: spec.title(o), sub: spec.sub ? spec.sub(o) : '',
+        ll: [spec.lon(o), spec.lat(o), spec.alt ? spec.alt(o) || 0 : 0], open: function () { spec.show(o); } };
+    };
+    return OS.layer(l);
+  };
+  // The details card every map item uses: a coloured kind line, a title, rows of facts, a "zoom to" button and links.
+  //   OS.details({ kind, color, title, sub, rows: [[label, value, isHtml?]], goto: [lon, lat, zoom], links: [[url, label]] })
+  OS.details = function (d) {
+    var links = (d.links || []).filter(function (x) { return x && OS.safeUrl(x[0]); });
+    return '<div class="kind" style="color:' + OS.esc(d.color || 'var(--accent2)') + '">' + OS.esc(d.kind || '') + '</div><h4>' + OS.esc(d.title || '') + '</h4>' +
+      (d.sub ? '<p class="note sub">' + OS.esc(d.sub) + '</p>' : '') + OS.kv(d.rows || []) +
+      '<div class="acts">' + (d.goto ? '<button class="mini" data-goto="' + d.goto.map(Number).join(',') + '">Zoom to it</button>' : '') + (d.extra || '') + '</div>' +
+      (links.length ? '<div class="more"><span>More on other sites</span>' + links.map(function (x) { return OS.link(x[0], x[1]); }).join('') + '</div>' : '');
+  };
   function renderLayers() {
     var el = document.getElementById('layerList'); if (!el) return;
     el.innerHTML = OS.layers.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (l) {

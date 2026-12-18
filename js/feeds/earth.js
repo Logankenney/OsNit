@@ -65,7 +65,8 @@
       }
       g.globalAlpha = 1; qn = n;
     },
-    pick: function (x, y) { var r = OS.nearest(qx, qy, qn, x, y); if (!r) return null; return { d: r.d, open: function () { E.showQuake(E.quakes[r.i]); } }; } });
+    hits: function () { return { xs: qx, ys: qy, n: qn }; },
+    describe: function (i) { var q = E.quakes[i]; if (!q) return null; return { kind: 'Earthquake', color: depthCol(q.depth), title: 'M ' + q.mag.toFixed(1) + ' · ' + q.place, sub: OS.ago(q.t), ll: [q.lon, q.lat, 0], open: function () { E.showQuake(q); } }; } });
   E.showQuake = function (q) {
     OS.inspect('<div class="kind" style="color:var(--quake)">Earthquake</div><h4>M ' + q.mag.toFixed(1) + ' · ' + OS.esc(q.place) + '</h4>' +
       OS.kv([['Time', OS.utc(q.t) + ' (' + OS.ago(q.t) + ')'], ['Depth', OS.num(q.depth, 1) + ' km'], ['Position', OS.ll(q.lat, q.lon)], ['PAGER alert', q.alert || 'none'],
@@ -83,7 +84,8 @@
       }
       en = n;
     },
-    pick: function (x, y) { var r = OS.nearest(ex, ey, en, x, y); if (!r) return null; return { d: r.d, open: function () { E.showEvent(E.events[r.i]); } }; } });
+    hits: function () { return { xs: ex, ys: ey, n: en }; },
+    describe: function (i) { var e = E.events[i]; if (!e) return null; return { kind: 'Natural event · ' + (CAT[e.cat] || [e.cat])[0], color: (CAT[e.cat] || [0, '#fff'])[1], title: e.title, ll: [e.lon, e.lat, 0], open: function () { E.showEvent(e); } }; } });
   E.showEvent = function (e) {
     OS.inspect('<div class="kind" style="color:' + (CAT[e.cat] || [0, '#fff'])[1] + '">Natural event · ' + OS.esc((CAT[e.cat] || [e.cat])[0]) + '</div><h4>' + OS.esc(e.title) + '</h4>' +
       OS.kv([['Last position', OS.ll(e.lat, e.lon)], ['Last update', OS.utc(e.t)], ['Size', e.mag ? OS.num(e.mag) + ' ' + (e.unit || '') : ''], ['Track points', e.track.length], ['Source', OS.link(e.src, 'source record'), true], ['EONET', OS.link(e.link, 'event record'), true]]));

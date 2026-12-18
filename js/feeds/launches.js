@@ -32,7 +32,8 @@
         g.beginPath(); g.moveTo(p[0], p[1] - 7); g.lineTo(p[0] + 5, p[1]); g.lineTo(p[0], p[1] + 7); g.lineTo(p[0] - 5, p[1]); g.closePath(); g.fillStyle = i === 0 ? '#ff6ad5' : 'rgba(255,106,213,.55)'; g.fill();
         if (i === 0) { g.font = '600 11px ui-monospace,monospace'; g.fillStyle = '#ff6ad5'; g.fillText('NEXT: ' + x.name.split('|')[0].trim(), p[0] + 8, p[1] - 8); } }
     },
-    pick: function (x, y) { var r = OS.nearest(px, py, pn, x, y); if (!r) return null; return { d: r.d, open: function () { L.show(L.up[r.i]); } }; } });
+    hits: function () { return { xs: px, ys: py, n: pn }; },
+    describe: function (i) { var x = L.up[i]; if (!x) return null; return { kind: 'Launch', color: '#ff6ad5', title: x.name, sub: OS.utc(x.net), ll: [x.lon, x.lat, 0], open: function () { L.show(x); } }; } });
   L.show = function (x) {
     OS.inspect('<div class="kind" style="color:var(--launch)">Launch · ' + OS.esc(x.statusName || x.status) + '</div><h4>' + OS.esc(x.name) + '</h4>' +
       OS.kv([['Window opens (NET)', OS.utc(x.net) + ' · ' + OS.dur(Date.parse(x.net) - Date.now())], ['Provider', x.provider], ['Rocket', x.rocket], ['Mission', x.mission + (x.type ? ' · ' + x.type : '')], ['Orbit', x.orbit],

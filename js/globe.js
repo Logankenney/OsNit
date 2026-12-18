@@ -102,7 +102,7 @@
       var ids = Object.keys(pts); if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: V.zoom }; }
     });
     canvas.addEventListener('pointermove', function (e) {
-      if (!down) return; pts[e.pointerId] = [e.clientX, e.clientY];
+      if (!down) return; pts[e.pointerId] = [e.clientX, e.clientY]; if (tip) tip.hidden = true;
       var ids = Object.keys(pts);
       if (ids.length === 2 && pinch0) { var a = pts[ids[0]], b = pts[ids[1]]; V.zoom = Math.max(.6, Math.min(40, pinch0.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0.d)); moved = 99; dirty = true; return; }
       var dx = e.clientX - down.x, dy = e.clientY - down.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
@@ -117,6 +117,8 @@
       if (!Object.keys(pts).length) { down = null; save(); }
     }
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('pointermove', hover);
+    canvas.addEventListener('pointerleave', function () { hoverQ = null; if (tip) tip.hidden = true; canvas.style.cursor = ''; });
     canvas.addEventListener('wheel', function (e) {
       e.preventDefault(); V.zoom = Math.max(.6, Math.min(40, V.zoom * Math.exp(-e.deltaY * 0.0015))); lastInteract = performance.now(); target = null; dirty = true; save();
     }, { passive: false });
@@ -129,14 +131,70 @@
     OS.on('redraw', function () { dirty = true; });
     OS.on('deselect', function () { sel = null; dirty = true; });
   }
-  function click(e) {
-    var b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, best = null;
-    OS.layers.slice().reverse().forEach(function (l) {
-      if (!l.visible || !l.pick) return; var p = l.pick(x, y, V); if (p && (!best || p.d < best.d)) best = p;
+  // ---- picking: every clickable thing on the map ----
+  // A layer opts in with hits() -> {xs, ys, n} (screen positions it filled while drawing; -1e4 = not drawn) and
+  // describe(i) -> {kind, color, title, sub, ll: [lon, lat, altKm], open()}. OS.pointLayer (core.js) builds both for a
+  // plain point feed. A layer with only the older pick(x, y) still works. Clicking one thing opens its details; where
+  // several sit under the pointer (a finger covers many), a short list lets you choose; empty ground gives point
+  // intelligence. With a mouse, hovering names what is under the pointer.
+  function candidates(x, y, r) {
+    var out = [], r2 = r * r;
+    OS.layers.forEach(function (l) {
+      if (!l.visible) return;
+      if (l.hits && l.describe) {
+        var h = l.hits(); if (!h || !h.n) return; var w = l.pickWeight || 1;
+        for (var i = 0; i < h.n; i++) { var dx = h.xs[i] - x, dy = h.ys[i] - y, d2 = dx * dx + dy * dy; if (d2 <= r2) out.push({ l: l, i: i, d: Math.sqrt(d2) * w }); }
+      } else if (l.pick) { var p = l.pick(x, y, V); if (p && p.d <= r) out.push({ l: l, d: p.d, legacy: p }); }
     });
-    if (best && best.d < 9) { best.open(); dirty = true; return; }
-    var ll = V.invert(x, y); if (!ll || isNaN(ll[0]) || Math.hypot(x - V.cx, y - V.cy) > V.R) { OS.inspect(null); return; }
+    return out.sort(function (a, b) { return a.d - b.d; });
+  }
+  function info(c) {
+    var o = c.legacy ? { title: c.l.label, open: c.legacy.open } : (c.l.describe(c.i) || {});
+    o.kind = o.kind || c.l.label; o.color = o.color || c.l.color; return o;
+  }
+  function ring(ll, color) {
+    return { draw: function (g, V) { var p = V.p3(ll[0], ll[1], ll[2] || 0); if (!p[2] || p[3] <= 0) return;
+      g.beginPath(); g.arc(p[0], p[1], 8 + 3 * Math.sin(Date.now() / 250), 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke();
+      g.beginPath(); g.arc(p[0], p[1], 13, 0, 7); g.strokeStyle = color || 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.stroke(); } };
+  }
+  // Open one item: ring it on the map (its own open() may draw a richer selection instead), then show its details.
+  OS.openItem = function (o) { if (o.ll) V.select(ring(o.ll, o.color)); o.open(); dirty = true; };
+  function chooser(list, ll) {
+    var shown = list.slice(0, 10);
+    OS.inspect('<div class="kind" style="color:var(--accent2)">' + list.length + ' things here</div><h4>Which one?</h4><ul class="list pickList">' +
+      shown.map(function (o, k) { return '<li data-k="' + k + '"><span class="m"><i style="background:' + OS.esc(o.color) + '"></i></span><span>' + OS.esc(o.title) +
+        '<small>' + OS.esc(o.kind) + (o.sub ? ' · ' + OS.esc(o.sub) : '') + '</small></span><span class="r">›</span></li>'; }).join('') +
+      (ll ? '<li data-k="pt"><span class="m"><i style="background:#fff"></i></span><span>Point intelligence<small>weather, sky and what is near this spot</small></span><span class="r">›</span></li>' : '') +
+      '</ul>' + (list.length > shown.length ? '<p class="note">' + (list.length - shown.length) + ' more: zoom in to separate them.</p>' : ''));
+    var el = document.getElementById('inspect');
+    el.querySelectorAll('.pickList li').forEach(function (li) { li.onclick = function () { var k = li.getAttribute('data-k');
+      if (k === 'pt') OS.emit('point', { lon: ll[0], lat: ll[1] }); else OS.openItem(shown[+k]); }; });
+  }
+  function click(e) {
+    var b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+    var c = candidates(x, y, touch ? 20 : 10), ll = V.invert(x, y);
+    if (!ll || isNaN(ll[0]) || Math.hypot(x - V.cx, y - V.cy) > V.R) ll = null;
+    if (c.length) {
+      var one = c.length === 1 || (c[0].d <= (touch ? 8 : 4) && c[1].d > c[0].d * 2 + 2);
+      if (one) OS.openItem(info(c[0])); else chooser(c.slice(0, 40).map(info), ll);
+      dirty = true; return;
+    }
+    if (!ll) { OS.inspect(null); return; }
     OS.emit('point', { lon: ll[0], lat: ll[1] });
+  }
+  var tip = null, hoverQ = null;
+  function hover(e) {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    hoverQ = e; if (hover.busy) return; hover.busy = true;
+    requestAnimationFrame(function () {
+      hover.busy = false; var ev = hoverQ; if (!ev) return;
+      var b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, c = candidates(x, y, 10);
+      if (!tip) { tip = document.createElement('div'); tip.className = 'maptip'; canvas.parentNode.appendChild(tip); }
+      if (!c.length) { tip.hidden = true; canvas.style.cursor = ''; return; }
+      var o = info(c[0]); canvas.style.cursor = 'pointer';
+      tip.innerHTML = '<b style="color:' + OS.esc(o.color) + '">' + OS.esc(o.title) + '</b> <span>' + OS.esc(o.kind) + '</span>' + (c.length > 1 ? ' <em>+' + (c.length - 1) + ' more</em>' : '');
+      tip.style.left = Math.min(x + 14, b.width - 220) + 'px'; tip.style.top = (y + 14) + 'px'; tip.hidden = false;
+    });
   }
   // Nearest screen point among parallel arrays xs, ys (filled while drawing); returns {i, d}.
   OS.nearest = function (xs, ys, n, x, y) {
