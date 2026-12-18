@@ -23,11 +23,15 @@ TOPICS = [
 def run(ctx: Ctx):
     topics, n, errors = [], 0, 0
     for i, (tid, label, q) in enumerate(TOPICS):
+        if ctx.left() < 20:   # out of time: keep the topics already read
+            errors += 1
+            topics.append({"id": tid, "label": label, "items": []})
+            continue
         if i:
             ctx.sleep(6)
         url = SOURCE + "?" + urllib.parse.urlencode({"query": q + " sourcelang:english", "mode": "artlist", "maxrecords": 20, "format": "json", "timespan": "24h", "sort": "datedesc"})
         try:
-            arts = ctx.json(url, timeout=60).get("articles") or []
+            arts = ctx.json(url, timeout=25, tries=2).get("articles") or []
         except Exception:
             errors += 1
             arts = []

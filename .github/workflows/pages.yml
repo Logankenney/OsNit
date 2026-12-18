@@ -1,15 +1,18 @@
 name: Collect and deploy OsNit to GitHub Pages
 
 # The OsNit collector agents (collector/agents/*.py) read the public feeds a browser cannot, write their snapshots in
-# data/, and the whole site is published from the root of main. Runs on every push to main, every three hours (fresh
-# satellites, aircraft, launches, patents and news) and on demand. A failing agent never fails the build: the site
-# shows it on the Sources tab. Keys come only from this repository's Actions secrets and are never written to a file.
+# data/, then build the integration API (data/api/v1/), and the whole site is published from the root of main. Runs on
+# every push to main, on a schedule and on demand. GitHub starts scheduled runs late and drops some on quiet
+# repositories (OsNit got about one a day from an every-three-hours line), so two lines are given, 90 minutes apart;
+# the concurrency group keeps them from overlapping. A failing agent never fails the build: it keeps the last
+# published copy, marked stale, and the site shows it on the Sources tab. The collector stops itself after 13 minutes. Keys come only from this repository's Actions secrets and are never written to a file.
 
 on:
   push:
     branches: [main]
   schedule:
     - cron: "17 */3 * * *"
+    - cron: "47 1-22/3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,7 +29,7 @@ jobs:
   # deploy-pages looks for it.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
