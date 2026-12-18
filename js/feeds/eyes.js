@@ -16,7 +16,7 @@
 
   // ---- the feeds each kind of source gives ----
   // img: a fixed "latest" file the publisher overwrites; gibs: NASA GIBS daily mosaic around the satellite's ground point;
-  // rss: an ESA image feed (Hubble, Webb); nasa: newest matches in the NASA Image and Video Library; epic: DSCOVR EPIC.
+  // rss: an ESA image feed (Hubble, Webb); nasa: newest pictures with that title in the NASA Image and Video Library; epic: DSCOVR EPIC.
   function img(label, url, thumb, credit) { return { type: 'img', label: label, url: url, thumb: thumb || url, credit: credit }; }
   var sdo = function (ch, what) { return img('SDO ' + what, SDO + 'latest_1024_' + ch + '.jpg', SDO + 'latest_512_' + ch + '.jpg', 'NASA/SDO and the AIA, EVE and HMI science teams'); };
   var goes = function (n) { return img('Full disk, GeoColor', STAR + 'GOES' + n + '/ABI/FD/GEOCOLOR/1808x1808.jpg', STAR + 'GOES' + n + '/ABI/FD/GEOCOLOR/678x678.jpg', 'NOAA/NESDIS STAR'); };
@@ -31,21 +31,21 @@
       links: [['https://spacetelescopelive.org/hubble', 'What Hubble is observing now (STScI)'], ['https://science.nasa.gov/mission/hubble/', 'NASA Hubble'], ['https://mast.stsci.edu/', 'MAST archive']] },
     { g: 'telescope', name: 'James Webb Space Telescope', norad: null, where: 'Sun–Earth L2, 1.5 million km out', op: 'NASA, ESA and CSA', sees: 'Infrared light', feeds: [{ type: 'rss', label: 'Latest ESA/Webb images', url: 'https://esawebb.org/images/feed/', credit: 'ESA/Webb' }],
       links: [['https://spacetelescopelive.org/webb', 'What Webb is observing now (STScI)'], ['https://science.nasa.gov/mission/webb/locationofwebb/', 'Where is Webb?'], ['https://webbtelescope.org/images', 'Webb images (STScI)']] },
-    { g: 'telescope', name: 'Chandra X-ray Observatory', norad: '25867', op: 'NASA', sees: 'X-rays from hot gas, black holes and supernova remnants', feeds: [{ type: 'nasa', label: 'Newest Chandra images (NASA library)', q: 'Chandra X-ray' }],
+    { g: 'telescope', name: 'Chandra X-ray Observatory', norad: '25867', op: 'NASA', sees: 'X-rays from hot gas, black holes and supernova remnants', feeds: [],
       links: [['https://chandra.harvard.edu/photo/', 'Chandra photo album'], ['https://cxc.harvard.edu/target_lists/stscheds/', 'Chandra observing schedule']] },
     { g: 'telescope', name: 'XMM-Newton', norad: '25989', op: 'ESA', sees: 'X-rays', feeds: [], links: [['https://www.cosmos.esa.int/web/xmm-newton/image-gallery', 'XMM-Newton images'], ['https://www.cosmos.esa.int/web/xmm-newton/short-term-schedule', 'Short-term schedule']] },
-    { g: 'telescope', name: 'Fermi Gamma-ray Space Telescope', norad: '33053', op: 'NASA', sees: 'Gamma rays: the whole sky every three hours, gamma-ray bursts', feeds: [{ type: 'nasa', label: 'Newest Fermi images (NASA library)', q: 'Fermi gamma-ray' }],
+    { g: 'telescope', name: 'Fermi Gamma-ray Space Telescope', norad: '33053', op: 'NASA', sees: 'Gamma rays: the whole sky every three hours, gamma-ray bursts', feeds: [],
       links: [['https://gcn.nasa.gov/circulars', 'Burst alerts (GCN circulars)'], ['https://fermi.gsfc.nasa.gov/ssc/observations/timeline/', 'Fermi timeline']] },
     { g: 'telescope', name: 'NuSTAR', norad: '38358', op: 'NASA', sees: 'High-energy X-rays', feeds: [], links: [['https://www.nustar.caltech.edu/', 'NuSTAR (Caltech)'], ['https://nustarsoc.caltech.edu/NuSTAR_Public/NuSTAROperationSite/Schedule.php', 'NuSTAR schedule']] },
     { g: 'telescope', name: 'IXPE', norad: '49954', op: 'NASA and ASI', sees: 'Polarised X-rays', feeds: [], links: [['https://science.nasa.gov/mission/ixpe/', 'NASA IXPE']] },
     { g: 'telescope', name: 'XRISM', norad: '57800', op: 'JAXA and NASA', sees: 'X-ray spectra', feeds: [], links: [['https://xrism.isas.jaxa.jp/en/', 'XRISM (JAXA)']] },
     { g: 'telescope', name: 'Einstein Probe', norad: '58753', op: 'CAS with ESA and MPE', sees: 'X-ray transients across a wide field', feeds: [], links: [['https://ep.bao.ac.cn/ep/', 'Einstein Probe science centre'], ['https://gcn.nasa.gov/circulars', 'Transient alerts (GCN)']] },
     { g: 'telescope', name: 'SVOM', norad: '60089', op: 'CNSA and CNES', sees: 'Gamma-ray bursts', feeds: [], links: [['https://www.svom.eu/en/', 'SVOM'], ['https://gcn.nasa.gov/circulars', 'Burst alerts (GCN)']] },
-    { g: 'telescope', name: 'SPHEREx', norad: '63182', op: 'NASA', sees: 'An infrared map of the whole sky in 102 colours', feeds: [{ type: 'nasa', label: 'Newest SPHEREx images (NASA library)', q: 'SPHEREx' }], links: [['https://science.nasa.gov/mission/spherex/', 'NASA SPHEREx']] },
+    { g: 'telescope', name: 'SPHEREx', norad: '63182', op: 'NASA', sees: 'An infrared map of the whole sky in 102 colours', feeds: [{ type: 'nasa', label: 'Newest SPHEREx images (NASA library)', title: 'SPHEREx' }], links: [['https://science.nasa.gov/mission/spherex/', 'NASA SPHEREx']] },
     { g: 'telescope', name: 'CHEOPS', norad: '44874', op: 'ESA', sees: 'Exoplanets passing their stars', feeds: [], links: [['https://www.esa.int/Science_Exploration/Space_Science/Cheops', 'ESA CHEOPS']] },
     { g: 'telescope', name: 'AstroSat', norad: '40930', op: 'ISRO', sees: 'Ultraviolet to X-rays at once', feeds: [], links: [['https://www.isro.gov.in/AstroSat.html', 'ISRO AstroSat']] },
     { g: 'telescope', name: 'Insight-HXMT', norad: '42758', op: 'CNSA and IHEP', sees: 'Hard X-rays', feeds: [], links: [['http://hxmten.ihep.ac.cn/', 'HXMT (IHEP)']] },
-    { g: 'telescope', name: 'TESS', norad: '43435', op: 'NASA and MIT', sees: 'Planets passing bright nearby stars', feeds: [{ type: 'nasa', label: 'Newest TESS images (NASA library)', q: 'TESS exoplanet' }], links: [['https://tess.mit.edu/observations/', 'Which part of the sky TESS is watching']] },
+    { g: 'telescope', name: 'TESS', norad: '43435', op: 'NASA and MIT', sees: 'Planets passing bright nearby stars', feeds: [], links: [['https://tess.mit.edu/observations/', 'Which part of the sky TESS is watching']] },
     { g: 'telescope', name: 'Swift', norad: '28485', op: 'NASA', sees: 'Gamma-ray bursts, then X-ray and UV follow-up', feeds: [], links: [['https://swift.gsfc.nasa.gov/archive/grb_table/', 'Swift bursts'], ['https://www.swift.psu.edu/operations/obsSchedule.php', 'Swift schedule']] },
     { g: 'telescope', name: 'Pandora', norad: '67395', op: 'NASA', sees: 'Exoplanet atmospheres and their stars', feeds: [], links: [['https://science.nasa.gov/mission/pandora/', 'NASA Pandora']] },
     { g: 'telescope', name: 'NEOSSat', norad: '39089', op: 'Canadian Space Agency', sees: 'Asteroids near the Sun and satellites', feeds: [], links: [['https://www.asc-csa.gc.ca/eng/satellites/neossat/', 'CSA NEOSSat']] },
@@ -79,7 +79,7 @@
     { g: 'imager', name: 'Landsat 8 and 9', norad: '49260', also: ['39084'], op: 'NASA and USGS', sees: '30 m detail, each place every 8 days', feeds: [gibs('HLS_L30_Nadir_BRDF_Adjusted_Reflectance', 'Landsat 30 m (HLS)', 1)], links: [['https://landsatlook.usgs.gov/', 'LandsatLook (USGS)']] },
     { g: 'imager', name: 'Sentinel-2A, 2B and 2C', norad: '60989', also: ['40697', '42063'], op: 'ESA (Copernicus)', sees: '10–30 m detail, each place every 5 days', feeds: [gibs('HLS_S30_Nadir_BRDF_Adjusted_Reflectance', 'Sentinel-2 30 m (HLS)', 1)], links: [['https://browser.dataspace.copernicus.eu/', 'Copernicus Browser']] },
     // crewed
-    { g: 'station', name: 'International Space Station', norad: '25544', op: 'NASA, Roscosmos, ESA, JAXA and CSA', sees: 'Crew photographs of the Earth and live video', feeds: [{ type: 'nasa', label: 'Newest ISS pictures (NASA library)', q: 'International Space Station Earth' }],
+    { g: 'station', name: 'International Space Station', norad: '25544', op: 'NASA, Roscosmos, ESA, JAXA and CSA', sees: 'Crew photographs of the Earth and live video', feeds: [],
       links: [['https://www.nasa.gov/live/', 'NASA live video'], ['https://eol.jsc.nasa.gov/', 'Astronaut photography of Earth'], ['https://spotthestation.nasa.gov/', 'Spot the Station']] },
     { g: 'station', name: 'Tiangong (China Space Station)', norad: '48274', op: 'CMSA', sees: 'Crewed research station', feeds: [], links: [['https://en.cmse.gov.cn/', 'China Manned Space']] }];
   CAT.forEach(function (e, k) { e.k = k; E.list.push(e); [e.norad].concat(e.also || []).forEach(function (n) { if (n) E.byNorad[n] = e; }); });
@@ -115,10 +115,9 @@
       return out.slice(0, 6);
     }));
   }
-  function nasa(q) {
+  function nasa(q) {   // by title: the library's free-text search ranks loosely related pictures first
     if (E.nasa[q]) return E.nasa[q];
-    var y = new Date().getUTCFullYear() - 1;
-    return (E.nasa[q] = OS.fetch('https://images-api.nasa.gov/search?media_type=image&year_start=' + y + '&q=' + encodeURIComponent(q), { timeout: 20000 }).then(function (d) {
+    return (E.nasa[q] = OS.fetch('https://images-api.nasa.gov/search?media_type=image&title=' + encodeURIComponent(q), { timeout: 20000 }).then(function (d) {
       return ((d.collection || {}).items || []).map(function (it) { var m = (it.data || [])[0] || {}, l = (it.links || [])[0] || {};
         return { title: m.title, date: Date.parse(m.date_created), src: l.href, link: 'https://images.nasa.gov/details/' + encodeURIComponent(m.nasa_id || '') }; })
         .filter(function (r) { return r.src; }).sort(function (a, b) { return b.date - a.date; }).slice(0, 6);
@@ -132,7 +131,7 @@
       return [{ title: 'Whole Earth from L1, ' + r.date + ' UTC', date: Date.parse(r.date.replace(' ', 'T') + 'Z'), src: base + '/jpg/' + r.image + '.jpg', thumb: base + '/thumbs/' + r.image + '.jpg', link: 'https://epic.gsfc.nasa.gov/' }];
     }));
   }
-  function fetched(f) { return f.type === 'rss' ? rss(f.url) : f.type === 'nasa' ? nasa(f.q) : f.type === 'epic' ? epic() : null; }
+  function fetched(f) { return f.type === 'rss' ? rss(f.url) : f.type === 'nasa' ? nasa(f.title) : f.type === 'epic' ? epic() : null; }
 
   // The pictures of one feed, for a satellite now at (lat, lon). Fetched feeds fill their slot when they arrive.
   function feedHtml(f, pos, small, slot) {
