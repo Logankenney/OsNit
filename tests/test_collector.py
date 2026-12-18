@@ -62,6 +62,15 @@ def answers(url, **kw):
     if "rtsw_mag_1m" in url:
         return json.dumps([{"time_tag": "2026-12-04T11:00:40", "active": False, "source": "ACE", "bz_gsm": 3.0, "bt": 4.0},
                            {"time_tag": "2026-12-04T11:00:00", "active": True, "source": "SOLAR1", "bz_gsm": -7.5, "bt": 8.0}]).encode()
+    if "maintenance/v1/tracking/routes/latest" in url:
+        assert kw["headers"]["Accept-Encoding"] == "gzip"
+        line = [[24.9 + i / 100, 60.2 + i / 200, 0.0] for i in range(30)]
+        return gzip.compress(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": line},
+             "properties": {"id": 901, "time": "2026-12-04T11:58:00Z", "tasks": ["SALTING", "PLOUGHING_AND_SLUSH_REMOVAL"], "direction": 87.4, "domain": "state-roads"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.47, 65.01]},
+             "properties": {"id": 902, "time": "2026-12-04T11:40:00Z", "tasks": [], "direction": None, "domain": "autori-oulu"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": []}, "properties": {"id": 903}}]}).encode())
     if "digitraffic" in url:
         assert kw["headers"]["Accept-Encoding"] == "gzip"
         return gzip.compress(json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode())
@@ -116,6 +125,15 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(air["states"][0][10], "7700")
         self.assertEqual(self.load("solarwind.json")["latest"], {"time": "2026-12-04T11:00:00", "speed": 450.0, "density": 6.0, "temperature": 95000.0, "bz": -7.5, "bt": 8.0, "spacecraft": "SOLAR1"})
         self.assertEqual(self.load("vessels-meta.json")["vessels"]["230000001"][0], "BALTIC STAR")
+        tr = self.load("trucks.json")
+        self.assertEqual([t[0] for t in tr["trucks"]], [901, 902])   # newest first; the one with no position is dropped
+        first = tr["trucks"][0]
+        self.assertEqual(first[1:4], [25.19, 60.345, 87])           # position is the route's last point
+        self.assertEqual(first[4], 1796385480000)
+        self.assertEqual(first[5], ["PLOUGHING_AND_SLUSH_REMOVAL", "SALTING"])
+        self.assertEqual(len(first[7]), 12)                          # the trail is thinned
+        self.assertEqual(tr["trucks"][1][5:], [["OTHER"], "autori-oulu", []])
+        self.assertEqual(tr["domains"], {"state-roads": 1, "autori-oulu": 1})
         pat = self.load("patents.json")
         self.assertEqual(pat["status"], "ok")
         self.assertEqual(pat["topics"][0]["items"][0], {"number": "12345678", "title": "Satellite thing", "date": "2026-12-01", "assignees": ["ACME"]})
@@ -129,7 +147,7 @@ class CollectorTest(unittest.TestCase):
         idx = self.load("api/v1/index.json")
         self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
         self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
-        self.assertEqual(len(idx["feeds"]), 13)
+        self.assertEqual(len(idx["feeds"]), 14)
         self.assertTrue(all(f["url"].startswith("https://logankenney.github.io/OsNit/data/") and f["bytes"] > 0 for f in idx["feeds"]))
         ev = self.load("api/v1/events.json")
         self.assertEqual(ev["count"], len(ev["events"]))
@@ -148,7 +166,7 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(all(len(e["time"]) == 20 and e["time"].endswith("Z") for e in ev["events"]), [e["time"] for e in ev["events"]])
         br = self.load("api/v1/brief.json")
         self.assertEqual(sum(br["counts"].values()), ev["count"])
-        self.assertEqual(br["feeds"], {"ok": 13, "stale": 0, "total": 13})
+        self.assertEqual(br["feeds"], {"ok": 14, "stale": 0, "total": 14})
         self.assertEqual(br["lines"][0]["id"], first["id"])
 
     def test_kp_reads_the_old_header_row_shape_too(self):

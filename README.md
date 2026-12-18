@@ -3,7 +3,7 @@
 **Open-source observational intelligence: the planet, live, from public data.** https://logankenney.github.io/OsNit/
 
 One board for what can be observed about the Earth right now: every active satellite moving in real time and how space
-is used, ships on open AIS, aircraft, earthquakes, storms, wildfires and volcanoes, space weather and the aurora,
+is used, ships on open AIS, road maintenance trucks, aircraft, earthquakes, storms, wildfires and volcanoes, space weather and the aurora,
 the launch manifest, asteroid close approaches, new patents in the technologies that watch the Earth, and the news
 pulse. On a 3D globe with a written situation brief, and Vela, an AI watch officer that answers from the page and
 names the source of every answer.
@@ -17,6 +17,7 @@ names the source of every answer.
 | Brief | PRIORITY, WATCH and ROUTINE findings from every feed, each naming its feed; what changed since your last visit | all |
 | Space | ~13,000 active satellites by class (Starlink, OneWeb, Kuiper, Chinese LEO, stations, navigation, weather, imaging, comms, military, science); orbit regimes, operators, launches per year, launch sites, new objects; ISS | CelesTrak GP and SATCAT, SGP4 (satellite.js) |
 | Maritime | ~1,000 vessels on the Finnish coastal AIS network with type, status, speed and destination | Fintraffic Digitraffic |
+| Trucks | Live road maintenance trucks in Finland (snowploughs, salting and sanding trucks, graders, inspection vans) with their task, heading and last route | Fintraffic Digitraffic |
 | Air | An ADS-B snapshot with emergency squawks flagged | The OpenSky Network, else adsb.lol |
 | Earth | M2.5+ earthquakes (7 days), open natural events, US extreme and severe warnings | USGS, NASA EONET, NWS |
 | Space weather | Kp, NOAA R/S/G scales, X-ray flares, solar wind, aurora oval | NOAA SWPC |
