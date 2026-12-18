@@ -19,7 +19,7 @@
     ['imaging', 'Commercial imaging and data (Planet, Spire, Satellogic, BlackSky)', '#33e0b8', /^(FLOCK|SKYSAT|PELICAN|TANAGER|LEMUR|NEWSAT|BLACKSKY|DOVE|SUPERDOVE|JILIN)/],
     ['comms', 'Other communications (Iridium, Globalstar, Orbcomm, GEO comsats)', '#ff9a3c', /^(IRIDIUM|GLOBALSTAR|ORBCOMM|INTELSAT|SES|EUTELSAT|ASTRA|INMARSAT|VIASAT|ECHOSTAR|SIRIUS|XM-|TELSTAR|AMAZONAS|HISPASAT|ARABSAT|NILESAT|YAMAL|EXPRESS|CHINASAT|APSTAR|ASIASAT|JCSAT|SKYNET|WGS|MUOS|AEHF|TDRS|O3B)/],
     ['military', 'Military and government (named)', '#ff5e5e', /^(USA |YAOGAN|COSMOS|KOSMOS|SHIJIAN|TJS|NROL|OFEQ|HELIOS|CSO|SAR-LUPE|SARAH|IGS|LACROSSE|TOPAZ)/],
-    ['science', 'Science', '#e0c3ff', /^(HST|HUBBLE|TESS|SWIFT|FERMI|NUSTAR|CHANDRA|XMM|INTEGRAL|GAIA|JWST|CHEOPS|ICESAT|GRACE|SMAP|CALIPSO|CLOUDSAT|HINODE|IRIS|SDO|PROBA|SWARM|CRYOSAT)/],
+    ['science', 'Science', '#e0c3ff', /^(HST|HUBBLE|TESS|SWIFT|FERMI|FGRST|CXO|NUSTAR|CHANDRA|XMM|INTEGRAL|GAIA|JWST|CHEOPS|IXPE|XRISM|EINSTEIN PROBE|SVOM|ASTROSAT|HXMT|NEOSSAT|ASO-S|SPHEREX|PANDORA|ICESAT|GRACE|SMAP|CALIPSO|CLOUDSAT|HINODE|IRIS|SDO|PROBA|SWARM|CRYOSAT)/],
     ['other', 'Everything else', '#8f8ab8', /.*/]];
   var CLS_IDX = {}; CLASSES.forEach(function (c, i) { CLS_IDX[c[0]] = i; });
   S.CLASSES = CLASSES;
@@ -188,6 +188,8 @@
     return { lat: satellite.degreesLat(g.latitude), lon: satellite.degreesLong(g.longitude), alt: g.height, v: v ? Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) : null };
   }
   S.geo = geo;
+  var recs = {};   // satrecs made on demand (cards, live feeds), kept for the page's life
+  S.recOf = function (i) { return recs[i] || (recs[i] = satellite.twoline2satrec(S.tles[i][1], S.tles[i][2])); };
   function showSat(i, rec) {
     var c = geo(rec, Date.now()) || {}, m = S.meta[S.norad[i]] || S.meta[+S.norad[i]] || null, per = 1440 / S.mm[i];
     var html = '<div class="kind" style="color:' + CLASSES[S.cls[i]][2] + '">Satellite · ' + OS.esc(CLASSES[S.cls[i]][1]) + '</div><h4>' + OS.esc(S.names[i]) + '</h4>' +
@@ -197,6 +199,7 @@
         ['Catalogue', OS.link('https://celestrak.org/satcat/table-satcat.php?CATNR=' + encodeURIComponent(S.norad[i]), 'CelesTrak SATCAT entry'), true]]) +
       '<div id="passBox" class="note">Passes: click "What is over me?" or click a place on the globe to set a point, then reopen.</div>';
     OS.inspect(html);
+    if (OS.state.eyes) OS.state.eyes.attach(i);   // eyes.js: the live feed, its own pictures and the ground under it
     if (OS.here) { var ps = S.passes(i, OS.here.lat, OS.here.lon, 24); var pb = document.getElementById('passBox');
       if (pb) pb.innerHTML = '<b>Next passes over ' + OS.ll(OS.here.lat, OS.here.lon) + '</b> (above 10°)<br>' + (ps.length ? ps.slice(0, 5).map(function (p) { return OS.utc(p.rise) + ' · max ' + p.max.toFixed(0) + '° · ' + Math.round((p.set - p.rise) / 60000) + ' min'; }).join('<br>') : 'None in the next 24 h.'); }
   }

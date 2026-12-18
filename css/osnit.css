@@ -149,3 +149,13 @@ pre.code { font: 11.5px/1.5 var(--mono); background: rgba(0, 0, 0, .35); border:
 .inspect .sub { margin: 2px 0 0; } .inspect .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .inspect .more { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; } .inspect .more span { width: 100%; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 @media (max-width: 760px) { .inspect { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 55%; } .pickList li { padding: 10px 0; } }
+/* eyes in space: satellite and telescope feeds (js/feeds/eyes.js) */
+.eyeFeed { margin-top: 12px; border-top: 1px solid var(--line2); padding-top: 8px; }
+.eyeFeed h5 { margin: 8px 0 4px; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent2); }
+figure.eye { margin: 6px 0 10px; } figure.eye img { display: block; width: 100%; height: auto; min-height: 60px; border-radius: 8px; border: 1px solid var(--line2); background: #05040d; }
+figure.eye figcaption { font-size: 11.5px; color: var(--dim); margin-top: 3px; } figure.eye figcaption small { color: var(--faint); }
+.eyeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.eyeTile { border: 1px solid var(--line2); border-radius: 10px; padding: 8px; background: rgba(255, 255, 255, .02); }
+.eyeTile .eyeHead { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; }
+.eyeTile .eyeHead b { display: block; font-size: 13px; } .eyeTile .eyeHead small { display: block; color: var(--dim); font-size: 11px; } .eyeTile .eyeHead small.w { color: var(--faint); font-family: var(--mono); }
+.eyeTile .note { font-size: 11px; }
