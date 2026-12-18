@@ -63,14 +63,22 @@
           g.beginPath(); g.arc(c[0], c[1], 16, 0, 7); g.strokeStyle = 'rgba(51,224,184,.7)'; g.lineWidth = 1.2; g.stroke(); }
       }
     },
-    pick: function (x, y) { var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { V.show(V.list[r.i]); } }; } });
+    hits: function () { return { xs: xs, ys: ys, n: drawn }; },
+    describe: function (i) { var s = V.list[i]; if (!s) return null;
+      return { kind: 'Vessel · ' + TYPES[s.ti][1], color: TYPES[s.ti][2], title: s.name || 'MMSI ' + s.mmsi, sub: (s.sog != null ? OS.num(s.sog, 1) + ' kn' : '') + (s.dest ? ' → ' + s.dest : ''),
+        ll: [s.lon, s.lat, 0], open: function () { V.show(s); } }; } });
 
   V.show = function (s) {
     if (!s) return;
-    OS.inspect('<div class="kind" style="color:' + TYPES[s.ti][2] + '">Vessel · ' + OS.esc(TYPES[s.ti][1]) + '</div><h4>' + OS.esc(s.name || 'MMSI ' + s.mmsi) + '</h4>' +
-      OS.kv([['MMSI', s.mmsi], ['Call sign', s.call], ['IMO', s.imo || ''], ['Position', OS.ll(s.lat, s.lon)], ['Speed', s.sog != null ? OS.num(s.sog, 1) + ' kn' : '–'], ['Course', s.cog != null ? OS.num(s.cog) + '°' : '–'],
-        ['Status', NAV[s.nav] || ''], ['Destination', s.dest], ['Draught', s.draught ? (s.draught / 10).toFixed(1) + ' m' : ''], ['Last report', s.t ? OS.ago(s.t) : ''],
-        ['More', OS.link('https://www.marinetraffic.com/en/ais/details/ships/mmsi:' + encodeURIComponent(s.mmsi), 'look up this MMSI'), true]]));
+    var m = encodeURIComponent(s.mmsi), flag = OS.flagOf(s.mmsi);
+    OS.inspect(OS.details({ kind: 'Vessel · ' + TYPES[s.ti][1], color: TYPES[s.ti][2], title: s.name || 'MMSI ' + s.mmsi,
+      sub: [NAV[s.nav], s.dest ? 'bound for ' + s.dest : ''].filter(Boolean).join(' · '),
+      rows: [['MMSI', s.mmsi], ['Flag', flag], ['Call sign', s.call], ['IMO', s.imo || ''], ['AIS ship type', s.st != null ? s.st + ' · ' + TYPES[s.ti][1] : ''], ['Position', OS.ll(s.lat, s.lon)],
+        ['Speed', s.sog != null ? OS.num(s.sog, 1) + ' kn' : '–'], ['Course', s.cog != null ? OS.num(s.cog) + '°' : '–'], ['Heading', s.hdg != null && s.hdg < 360 ? OS.num(s.hdg) + '°' : ''],
+        ['Status', NAV[s.nav] || ''], ['Destination', s.dest], ['Draught', s.draught ? (s.draught / 10).toFixed(1) + ' m' : ''], ['Last report', s.t ? OS.utc(s.t) + ' (' + OS.ago(s.t) + ')' : '']],
+      goto: [s.lon, s.lat, 9],
+      links: [['https://www.marinetraffic.com/en/ais/details/ships/mmsi:' + m, 'MarineTraffic'], ['https://www.vesselfinder.com/vessels/details/' + (s.imo ? encodeURIComponent(s.imo) : m), 'VesselFinder'],
+        ['https://www.myshiptracking.com/vessels/mmsi-' + m, 'MyShipTracking']] }));
     OS.view.select({ draw: function (g, VW) { var p = VW.p3(s.lon, s.lat, 0); if (!p[2]) return; g.beginPath(); g.arc(p[0], p[1], 7 + 3 * Math.sin(Date.now() / 250), 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); } });
   };
   V.find = function (q) {

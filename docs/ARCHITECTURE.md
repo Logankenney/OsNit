@@ -6,7 +6,7 @@ index.html ── css/osnit.css
   js/core.js      OS namespace: events, fetch with timeout, feeds and their pills, layers, tabs, ticker, helpers
   js/globe.js     orthographic globe on a canvas: land, borders, night, layers by z, drag/zoom/click, picking
   js/charts.js    small bar and line charts on canvas
-  js/feeds/*.js   one file per feed: load (snapshot or live), a globe layer, a tab
+  js/feeds/*.js   one file per feed: load (snapshot or live), a globe layer, a tab (lookup.js: airline and flag lists)
   js/brief.js     the rule-based brief and the Sources tab
   js/vela.js      Vela's Q&A and animation (drawing: mee/vela.js)
   js/app.js       boot, clock, search, "What is over me?", point intelligence
@@ -25,6 +25,16 @@ through `OS.tab`. `OS.localOrLive(name, url)` prefers the collector snapshot in 
 **The brief.** `OS.brief.findings()` turns every feed into ranked findings by fixed thresholds (M6+ quakes, tsunami
 flags, Kp ≥ 5, M and X flares, NOAA scales ≥ 2, emergency squawks, launches within 24 h, asteroids inside one lunar
 distance, storms, volcanoes, extreme warnings). No model writes it.
+
+**Map items you can click.** Every layer whose marks can be clicked gives `hits()` (the screen positions it filled while
+drawing) and `describe(i)` (kind, colour, title, a short line, its `[lon, lat, altKm]` and `open()`). `js/globe.js` uses
+them for all layers at once: one item under the pointer opens its details card, several (a finger covers many) give a
+"Which one?" list with point intelligence at the end, and a mouse hover names what is under it. The card is built with
+`OS.details({ kind, color, title, sub, rows, goto, links })`: facts, a "Zoom to it" button and links to other sites.
+
+A new point feed (trucks, for example) needs no picking code: `OS.pointLayer({ id, label, color, z, list, lon, lat,
+heading, title, sub, show })` in `js/core.js` draws the marks, makes them clickable and rings the chosen one, and `show(o)`
+opens `OS.inspect(OS.details({...}))`. `js/feeds/lookup.js` names the airline behind a call sign and the flag behind an MMSI.
 
 **Adding a feed.** Add `js/feeds/<name>.js` (feed, layer, tab), a script tag in `index.html`, and if the browser cannot
 read it, a collector agent in `collector/agents/<name>.py` with an offline test.

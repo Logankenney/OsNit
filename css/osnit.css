@@ -140,3 +140,11 @@ table.t td.n { font-family: var(--mono); text-align: right; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; } .chips .mini { margin: 0; } .chips .mini.on { border-color: var(--accent); color: var(--accent); }
 pre.code { font: 11.5px/1.5 var(--mono); background: rgba(0, 0, 0, .35); border: 1px solid var(--line2); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre; color: var(--ink); }
 .card code { font: 12px var(--mono); color: var(--accent2); }
+
+/* map items: hover label, the "which one?" list and the details card */
+.maptip { position: absolute; z-index: 7; pointer-events: none; max-width: 240px; background: rgba(7, 6, 15, .92); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font: 11.5px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maptip b { font-weight: 700; } .maptip em { color: var(--faint); font-style: normal; }
+.pickList li { grid-template-columns: 18px 1fr auto; } .pickList li .m { min-width: 0; } .pickList i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.inspect .sub { margin: 2px 0 0; } .inspect .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.inspect .more { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; } .inspect .more span { width: 100%; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+@media (max-width: 760px) { .inspect { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 55%; } .pickList li { padding: 10px 0; } }

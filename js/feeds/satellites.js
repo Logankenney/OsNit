@@ -162,7 +162,9 @@
       g.globalAlpha = 1; drawn = n;
       var iss = S.byNorad['25544']; if (iss != null && xs[iss] > -1e3) { g.font = '600 11px ui-monospace,monospace'; g.fillStyle = '#fff'; g.fillText('ISS', xs[iss] + 6, ys[iss] - 6); }
     },
-    pick: function (x, y) { if (!drawn) return null; var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { S.select(r.i); } }; } });
+    pickWeight: 1.5,   // dense: a ship, plane or quake at the same spot is offered first
+    hits: function () { return { xs: xs, ys: ys, n: drawn }; },
+    describe: function (i) { return { kind: 'Satellite · ' + CLASSES[S.cls[i]][1].split(' (')[0], color: CLASSES[S.cls[i]][2], title: S.names[i] || 'NORAD ' + i, sub: S.alt && S.alt[i] ? OS.num(S.alt[i]) + ' km up' : '', open: function () { S.select(i); } }; } });
 
   // ---- selection: ground track, footprint, details ----
   S.select = function (i) {

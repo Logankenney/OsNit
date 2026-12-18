@@ -44,13 +44,22 @@
       }
       g.globalAlpha = 1; drawn = n;
     },
-    pick: function (x, y) { var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { A.show(A.list[r.i]); } }; } });
+    hits: function () { return { xs: xs, ys: ys, n: drawn }; },
+    describe: function (i) { var a = A.list[i]; if (!a) return null; var al = OS.airline(a.cs);
+      return { kind: 'Aircraft', color: SQ[a.sq] ? '#ff5e5e' : '#ffb347', title: a.cs || a.icao, sub: [al && al.name, a.alt != null ? OS.num(a.alt * 3.28084) + ' ft' : ''].filter(Boolean).join(' · '),
+        ll: [a.lon, a.lat, Math.max(0, (a.alt || 0) / 1000)], open: function () { A.show(a); } }; } });
+  function phase(a) { if (a.ground) return 'on the ground'; if (a.vr > 2.5) return 'climbing'; if (a.vr < -2.5) return 'descending'; return a.alt > 7000 ? 'cruising' : 'level'; }
   A.show = function (a) {
-    OS.inspect('<div class="kind" style="color:#ffb347">Aircraft · ADS-B</div><h4>' + OS.esc(a.cs || a.icao) + '</h4>' +
-      OS.kv([['ICAO 24-bit', a.icao], ['Registered in', a.country], ['Position', OS.ll(a.lat, a.lon)], ['Altitude', a.alt != null ? OS.num(a.alt * 3.28084) + ' ft (' + OS.num(a.alt) + ' m)' : '–'],
-        ['Ground speed', a.v != null ? OS.num(a.v * 1.94384) + ' kn' : '–'], ['Track', a.trk != null ? OS.num(a.trk) + '°' : '–'], ['Vertical rate', a.vr != null ? OS.num(a.vr * 196.85) + ' ft/min' : '–'],
-        ['Squawk', a.sq ? a.sq + (SQ[a.sq] ? ' · ' + SQ[a.sq] : '') : ''], ['Snapshot', OS.utc(A.time)],
-        ['More', OS.link('https://opensky-network.org/aircraft-profile?icao24=' + encodeURIComponent(a.icao), 'OpenSky aircraft profile'), true]]));
+    var al = OS.airline(a.cs), cs = encodeURIComponent(a.cs || ''), hex = encodeURIComponent(a.icao), age = Date.now() - A.time;
+    OS.inspect(OS.details({ kind: 'Aircraft · ADS-B' + (SQ[a.sq] ? ' · squawk ' + a.sq : ''), color: SQ[a.sq] ? '#ff5e5e' : '#ffb347', title: a.cs || a.icao,
+      sub: (al ? (al.name || 'Operator code ' + al.code) + ' flight ' + al.flight + ' · ' : '') + phase(a),
+      rows: [['ICAO 24-bit', a.icao], ['Registered in', a.country], ['Position', OS.ll(a.lat, a.lon)], ['Altitude', a.alt != null ? OS.num(a.alt * 3.28084) + ' ft (' + OS.num(a.alt) + ' m)' : '–'],
+        ['Ground speed', a.v != null ? OS.num(a.v * 1.94384) + ' kn (' + OS.num(a.v * 3.6) + ' km/h)' : '–'], ['Track', a.trk != null ? OS.num(a.trk) + '°' : '–'], ['Vertical rate', a.vr != null ? OS.num(a.vr * 196.85) + ' ft/min' : '–'],
+        ['Squawk', a.sq ? a.sq + (SQ[a.sq] ? ' · ' + SQ[a.sq] : '') : ''], ['Seen', OS.utc(A.time) + ' (' + OS.ago(A.time) + ')'],
+        ['Note', age > 45 * 60000 ? 'This is where it was at the snapshot; it has moved since.' : '']],
+      goto: [a.lon, a.lat, 6],
+      links: [['https://globe.adsbexchange.com/?icao=' + hex, 'ADS-B Exchange (live track)'], ['https://adsb.lol/?icao=' + hex, 'adsb.lol'],
+        a.cs ? ['https://www.flightaware.com/live/flight/' + cs, 'FlightAware'] : null, ['https://opensky-network.org/aircraft-profile?icao24=' + hex, 'OpenSky profile']] }));
   };
   A.find = function (q) { q = String(q || '').trim().toUpperCase(); if (!q) return null; return A.list.filter(function (a) { return a.cs.toUpperCase() === q || String(a.icao).toUpperCase() === q; })[0] || null; };
   OS.search = OS.search || []; OS.search.push(function (q) { var a = A.find(q); if (a) { A.show(a); OS.view.goto(a.lon, a.lat, 5); return true; } return false; });
