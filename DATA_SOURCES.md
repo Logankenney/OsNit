@@ -36,3 +36,10 @@ There is no open, worldwide feed of commercial freight truck positions: fleet te
 like) are private to each carrier. The open truck fleet OsNit tracks is Finland's road maintenance fleet, whose contractors
 must publish their GPS routes through Digitraffic. Truck counts from road sensors (heavy-vehicle classes at TMS stations)
 would be a possible later addition.
+
+## Close-up map tiles (read by your browser when you zoom in)
+
+| Style | Provider | Terms |
+|---|---|---|
+| Dark, Streets | CARTO basemaps (dark_all, Voyager) from OpenStreetMap data | © OpenStreetMap contributors © CARTO; free for non-commercial use with credit |
+| Satellite | Esri World Imagery, with Esri World Boundaries and Places labels | Esri, Maxar, Earthstar Geographics and the GIS user community; credit shown on the map |
