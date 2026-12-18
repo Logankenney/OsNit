@@ -38,7 +38,8 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* stage */
-.stage { position: fixed; top: 58px; bottom: 30px; left: 0; right: 0; display: grid; grid-template-columns: 232px 1fr minmax(360px, 30vw); }
+.stage { position: fixed; top: 58px; bottom: 30px; left: 0; right: 0; display: grid; grid-template-columns: 232px 1fr minmax(360px, 30vw);
+  grid-template-rows: minmax(0, 1fr); }   /* one row the stage's height: a long tab scrolls instead of stretching the globe */
 .layers { padding: 12px 12px 90px; overflow: auto; border-right: 1px solid var(--line2); background: linear-gradient(90deg, rgba(7, 6, 15, .8), rgba(7, 6, 15, .2)); z-index: 5; }
 .layers h2, .panels h3 { font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 6px 0 8px; }
 .layer { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; padding: 6px 6px; border-radius: 8px; cursor: pointer; user-select: none; }

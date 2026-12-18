@@ -9,6 +9,7 @@ the collector agents in GitHub Actions about every hour and served from `data/`.
 | Satellite catalogue | CelesTrak SATCAT, `satcat.csv` | collector (`satcat`), live fallback | Free public data |
 | New in orbit, 30 days | CelesTrak GP, `GROUP=last-30-days` | live, collector fallback (`last30`) | Free public data |
 | Vessels (AIS) | Fintraffic Digitraffic Marine | live positions, collector names (`vessels`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
+| Road maintenance trucks | Fintraffic Digitraffic Road, maintenance tracking `routes/latest?domain=all` | live, collector fallback (`trucks`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
 | Aircraft (ADS-B) | The OpenSky Network; adsb.lol | collector (`aircraft`) | OpenSky: non-commercial research use with credit; adsb.lol: ODbL |
 | Earthquakes | USGS Earthquake Hazards Program | live | US public domain |
 | Natural events | NASA EONET v3 | live | US public domain |
@@ -28,3 +29,10 @@ PatentsView, SWPC solar wind, JPL CAD, GDACS, NASA FIRMS. The collector reads th
 
 - **USGS earthquakes, M4.5+ in the last day** (`earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson`), public domain. Agent `quakes`.
 - **NOAA SWPC planetary K index** (`services.swpc.noaa.gov/products/noaa-planetary-k-index.json`), public domain. Agent `kp`.
+
+## Trucks
+
+There is no open, worldwide feed of commercial freight truck positions: fleet telematics (Samsara, Geotab, Trimble and the
+like) are private to each carrier. The open truck fleet OsNit tracks is Finland's road maintenance fleet, whose contractors
+must publish their GPS routes through Digitraffic. Truck counts from road sensors (heavy-vehicle classes at TMS stations)
+would be a possible later addition.

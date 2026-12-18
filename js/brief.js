@@ -6,7 +6,7 @@
   var B = OS.brief = {};
   // Each finding: [level hi|md|lo, text, feed id, goto?]
   B.findings = function () {
-    var f = [], st = OS.state, E = st.earth || {}, W = st.sw || {}, A = st.air || {}, L = st.launch || {}, N = st.neo || {}, S = st.sat || {}, SH = st.ships || {};
+    var f = [], st = OS.state, E = st.earth || {}, W = st.sw || {}, A = st.air || {}, L = st.launch || {}, N = st.neo || {}, S = st.sat || {}, SH = st.ships || {}, TR = st.trucks || {};
     var Q = E.quakes || [], day = Q.filter(function (q) { return Date.now() - q.t < 864e5; });
     var big = day.filter(function (q) { return q.mag >= 6; }), mid = day.filter(function (q) { return q.mag >= 5 && q.mag < 6; });
     big.forEach(function (q) { f.push(['hi', 'M' + q.mag.toFixed(1) + ' earthquake ' + q.place + ', ' + OS.ago(q.t) + (q.tsunami ? ', tsunami flag set' : '') + '.', 'usgs', [q.lon, q.lat, 3]]); });
@@ -29,9 +29,10 @@
     var ext = (E.alerts || []).filter(function (a) { return a.sev === 'Extreme'; }); if (ext.length) f.push(['hi', ext.length + ' extreme NWS warning(s) in the US: ' + ext.slice(0, 3).map(function (a) { return a.event; }).join(', ') + '.', 'nws']);
     if (S.n) f.push(['lo', OS.num(S.n) + ' active satellites tracked; ' + OS.num(S.cls.filter(function (c) { return S.CLASSES[c][0] === 'starlink'; }).length) + ' are Starlink.', 'celestrak']);
     if (SH.list && SH.list.length) f.push(['lo', OS.num(SH.list.length) + ' vessels reporting on the Finnish coastal AIS network, ' + OS.num(SH.list.filter(function (s) { return s.sog > .5; }).length) + ' under way.', 'ais', [24, 60.5, 6]]);
+    if (TR.list && TR.list.length) f.push(['lo', OS.num(TR.list.length) + ' road maintenance trucks at work in Finland, ' + OS.num(TR.list.filter(function (s) { return s.gi <= 1; }).length) + ' ploughing, salting or sanding.', 'roadtrucks', [25.5, 63.5, 5]]);
     var rank = { hi: 0, md: 1, lo: 2 }; return f.sort(function (a, b) { return rank[a[0]] - rank[b[0]]; });
   };
-  B.snapshot = function () { var s = OS.state; return { t: Date.now(), sats: s.sat && s.sat.n, ships: s.ships && s.ships.list.length, quakes: s.earth && s.earth.quakes.length, events: s.earth && s.earth.events.length, launches: s.launch && s.launch.up.length }; };
+  B.snapshot = function () { var s = OS.state; return { t: Date.now(), sats: s.sat && s.sat.n, ships: s.ships && s.ships.list.length, trucks: s.trucks && s.trucks.list.length, quakes: s.earth && s.earth.quakes.length, events: s.earth && s.earth.events.length, launches: s.launch && s.launch.up.length }; };
   var last = OS.store.get('lastVisit', null);
   window.addEventListener('beforeunload', function () { OS.store.set('lastVisit', B.snapshot()); });
 
@@ -43,7 +44,7 @@
         : '<p class="note">Feeds are loading. The brief fills in as each one reports.</p>') + '<p class="src">Written by Vela from the feeds on this page by fixed rules; each line names its feed. Not advice, not an official warning.</p></div>';
       if (last && last.t) {
         var d = function (k, label) { if (now[k] == null || last[k] == null) return ''; var x = now[k] - last[k]; return '<div class="stat"><b>' + (x > 0 ? '+' : '') + OS.num(x) + '</b><span>' + label + '</span></div>'; };
-        h += '<div class="card"><h3>Since your last visit (' + OS.ago(last.t) + ')</h3><div class="big">' + d('sats', 'active satellites') + d('ships', 'vessels reporting') + d('quakes', 'M2.5+ quakes in the 7-day window') + d('events', 'open natural events') + d('launches', 'launches on the manifest') + '</div></div>';
+        h += '<div class="card"><h3>Since your last visit (' + OS.ago(last.t) + ')</h3><div class="big">' + d('sats', 'active satellites') + d('ships', 'vessels reporting') + d('trucks', 'road trucks at work') + d('quakes', 'M2.5+ quakes in the 7-day window') + d('events', 'open natural events') + d('launches', 'launches on the manifest') + '</div></div>';
       }
       var ok = Object.keys(OS.feeds).filter(function (k) { return OS.feeds[k].status === 'ok'; }).length;
       h += '<div class="card"><h3>Feeds</h3><p>' + ok + ' of ' + Object.keys(OS.feeds).length + ' feeds reporting. <button data-tab="sources">Open Sources</button></p></div>';

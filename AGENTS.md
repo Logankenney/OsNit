@@ -15,6 +15,7 @@
 | `aircraft` | `aircraft.json` | OpenSky state vectors, else adsb.lol around 22 busy regions |
 | `solarwind` | `solarwind.json` | NOAA SWPC real-time solar wind |
 | `vessels` | `vessels-meta.json` | Digitraffic vessel metadata |
+| `trucks` | `trucks.json` | Digitraffic road maintenance tracking, latest truck positions |
 | `patents` | `patents.json` | USPTO Open Data Portal (key) |
 | `news` | `news.json` | GDELT DOC 2.0 |
 
