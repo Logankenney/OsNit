@@ -103,7 +103,7 @@
       return '<button role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === OS.currentTab) + '">' + OS.esc(t.label) + (c ? '<span class="c">' + OS.esc(c) + '</span>' : '') + '</button>';
     }).join('');
   }
-  OS.showTab = function (id) { OS.currentTab = id; OS.store.set('tab', id); renderTabs(); OS.refreshTab(true); };
+  OS.showTab = function (id) { OS.currentTab = id; OS.store.set('tab', id); renderTabs(); OS.refreshTab(true); OS.emit('redraw'); };
   var tabTimer = null;
   OS.refreshTab = function (now) {
     if (tabTimer && !now) return;

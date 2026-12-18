@@ -153,8 +153,10 @@
         xs[i] = -1e4; var la = S.lat[i]; if (la !== la || !shown(i)) continue;
         var p = V.p3(S.lon[i], la, S.alt[i]); if (!p[2]) continue; xs[i] = p[0]; ys[i] = p[1]; groups[S.cls[i]].push(i);
       }
+      // with the Maritime or Air tab open the orbits step back, so the ships and aircraft are not lost under them
+      var dim = OS.currentTab === 'sea' || OS.currentTab === 'air' ? .3 : 1;
       groups.forEach(function (gr, ci) {
-        if (!gr.length) return; g.fillStyle = CLASSES[ci][2]; g.globalAlpha = ci === CLS_IDX.starlink ? .7 : .95;
+        if (!gr.length) return; g.fillStyle = CLASSES[ci][2]; g.globalAlpha = (ci === CLS_IDX.starlink ? .7 : .95) * dim;
         for (var k = 0; k < gr.length; k++) { var j = gr[k], s = ci === CLS_IDX.station ? 4 : sz; g.fillRect(xs[j] - s / 2, ys[j] - s / 2, s, s); }
       });
       g.globalAlpha = 1; drawn = n;

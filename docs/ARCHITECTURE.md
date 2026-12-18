@@ -12,7 +12,7 @@ index.html ── css/osnit.css
   js/app.js       boot, clock, search, "What is over me?", point intelligence
 collector/        run.py + agents/*.py (stdlib) -> data/*.json, data/tle-active.txt, data/status.json
 tests/            offline collector tests
-.github/workflows pages.yml (collect + deploy, every 3 h), checks.yml, mee-check.yml
+.github/workflows pages.yml (collect + deploy, about hourly), checks.yml, mee-check.yml
 ```
 
 **Satellites.** ~13,000 element sets are parsed once and propagated with SGP4 in a Web Worker every few seconds

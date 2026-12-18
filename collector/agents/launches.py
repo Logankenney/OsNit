@@ -1,5 +1,5 @@
 """Launch agent: the orbital launch manifest and the latest results (The Space Devs, Launch Library 2), normalised to the
-shape js/feeds/launches.js (L.norm) uses. The free tier allows 15 calls an hour; this agent makes two every three hours."""
+shape js/feeds/launches.js (L.norm) uses. The free tier allows 15 calls an hour; this agent makes two a run (about one run an hour)."""
 from common import Ctx, iso
 
 NAME = "launches"

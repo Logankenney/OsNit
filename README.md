@@ -32,7 +32,7 @@ vessel and aircraft), or press **What is over me?**
 ## How it works
 
 A static site (no build step, no framework, no tracking) plus **collector agents** (`collector/agents/*.py`, Python
-stdlib) that GitHub Actions runs every three hours to read the feeds a browser cannot (no CORS, or a key) and write
+stdlib) that GitHub Actions runs about every hour to read the feeds a browser cannot (no CORS, or a key) and write
 snapshots in `data/`. Everything else is read live by your browser. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [DATA_SOURCES.md](DATA_SOURCES.md) and [AGENTS.md](AGENTS.md).
 

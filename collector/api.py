@@ -169,7 +169,7 @@ def index(out: Path, report: dict, now: datetime) -> dict:
                       "status": status, "stale": bool((d or {}).get("stale") or a.get("stale")), "built": (d or {}).get("built") or (report.get("built") if p.exists() else None),
                       "rows": a.get("rows", 0), "bytes": p.stat().st_size if p.exists() else 0, "publisher": publisher, "licence": licence, "agent": a.get("agent", "")})
     return {"api": "osnit", "version": VERSION, "built": iso(now), "base": BASE, "docs": BASE + "docs/API.md",
-            "read_only": True, "quarantined_in_jarvis": True, "refresh": "about every three hours",
+            "read_only": True, "quarantined_in_jarvis": True, "refresh": "about every hour",
             "endpoints": {"index": BASE + "data/api/v1/index.json", "events": BASE + "data/api/v1/events.json", "brief": BASE + "data/api/v1/brief.json", "status": BASE + "data/status.json"},
             "levels": list(LEVELS), "kinds": list(KINDS), "feeds": feeds,
             "use": "Information and research only. Not for navigation, safety-of-life or emergency decisions. Positions are self-reported and can be late, wrong or spoofed."}

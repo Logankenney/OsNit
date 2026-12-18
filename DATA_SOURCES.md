@@ -1,7 +1,7 @@
 # Data sources
 
 Every feed is public. "Live" feeds are read by your browser directly from the publisher; "collector" feeds are read by
-the collector agents in GitHub Actions every three hours and served from `data/`.
+the collector agents in GitHub Actions about every hour and served from `data/`.
 
 | Feed | Publisher | How | Licence and terms |
 |---|---|---|---|

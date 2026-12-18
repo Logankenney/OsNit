@@ -4,7 +4,7 @@
     python3 collector/run.py --only tle neo  # some agents
     python3 collector/run.py --out /tmp/x    # somewhere else
 
-Run by .github/workflows/pages.yml before each Pages build (every three hours, on push to main and on demand).
+Run by .github/workflows/pages.yml before each Pages build (about every hour, on push to main and on demand).
 
 Each agent has a time budget (BUDGET) and the whole run has one (RUN_BUDGET), so a publisher that hangs cannot get the
 build cancelled. An agent that fails, or that the run has no time left for, first takes back the file the site
