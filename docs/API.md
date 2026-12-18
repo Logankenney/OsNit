@@ -1,6 +1,6 @@
 # OsNit integration API, version 1
 
-OsNit publishes what it knows as static JSON, rebuilt at every collector run (about every three hours, and on every
+OsNit publishes what it knows as static JSON, rebuilt at every collector run (about every hour, and on every
 push to `main`). GitHub Pages serves it to any origin. There is no key, no account and nothing to install, and the API
 is read-only by construction: it is files, so nothing can be sent to it.
 

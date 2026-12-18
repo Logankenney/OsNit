@@ -26,20 +26,23 @@
   }
 
   var xs = new Float32Array(0), ys = new Float32Array(0), drawn = 0;
-  OS.layer({ id: 'air', label: 'Aircraft (ADS-B)', color: '#ffb347', order: 3, z: 25,
+  // Drawn above the satellites (z 30) so the air picture is not buried under 15,000 orbit dots. Aircraft sit at their
+  // true altitude (a few km, flush with the surface) and only on the near side of the globe.
+  OS.layer({ id: 'air', label: 'Aircraft (ADS-B)', color: '#ffb347', order: 3, z: 34,
     draw: function (g, V) {
       var L = A.list, n = L.length; if (xs.length < n) { xs = new Float32Array(n); ys = new Float32Array(n); }
-      var big = V.zoom > 3.5;
+      var big = V.zoom > 2.2, r = Math.min(7, 2.6 + V.zoom * 0.35), dot = V.zoom > 1.4 ? 2.4 : 2;
+      g.globalAlpha = big ? 1 : .85;
       for (var i = 0; i < n; i++) {
         var a = L[i]; xs[i] = -1e4; if (a.ground) continue;
-        var p = V.p3(a.lon, a.lat, Math.max(0, (a.alt || 0) / 1000) * 6); if (!p[2] || p[3] <= 0) continue; xs[i] = p[0]; ys[i] = p[1];
+        var p = V.p3(a.lon, a.lat, Math.max(0, (a.alt || 0) / 1000)); if (!p[2] || p[3] <= 0) continue; xs[i] = p[0]; ys[i] = p[1];
         g.fillStyle = SQ[a.sq] ? '#ff5e5e' : '#ffb347';
-        if (big && a.trk != null) { var t = (a.trk - 90) * Math.PI / 180, r = 4.5; g.beginPath(); g.moveTo(p[0] + Math.cos(t) * r * 1.5, p[1] + Math.sin(t) * r * 1.5);
+        if (big && a.trk != null) { var t = (a.trk - 90) * Math.PI / 180; g.beginPath(); g.moveTo(p[0] + Math.cos(t) * r * 1.5, p[1] + Math.sin(t) * r * 1.5);
           g.lineTo(p[0] + Math.cos(t + 2.4) * r, p[1] + Math.sin(t + 2.4) * r); g.lineTo(p[0] + Math.cos(t - 2.4) * r, p[1] + Math.sin(t - 2.4) * r); g.closePath(); g.fill(); }
-        else g.fillRect(p[0] - .9, p[1] - .9, 1.8, 1.8);
+        else g.fillRect(p[0] - dot / 2, p[1] - dot / 2, dot, dot);
         if (SQ[a.sq]) { g.beginPath(); g.arc(p[0], p[1], 8 + 3 * Math.sin(Date.now() / 200), 0, 7); g.strokeStyle = '#ff5e5e'; g.lineWidth = 1.5; g.stroke(); }
       }
-      drawn = n;
+      g.globalAlpha = 1; drawn = n;
     },
     pick: function (x, y) { var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { A.show(A.list[r.i]); } }; } });
   A.show = function (a) {
@@ -55,7 +58,7 @@
   OS.tab({ id: 'air', label: 'Air', order: 4, badge: function () { var n = A.list.filter(function (a) { return !a.ground; }).length; return n ? OS.num(n) : ''; },
     render: function () {
       if (!A.list.length) return '<div class="card"><h3>Air picture</h3><p class="note">The aircraft snapshot appears after the collector\'s first scheduled run (the OpenSky Network does not let browsers read it directly). ' +
-        'The Pages workflow refreshes it every three hours.</p><p class="src">Source: The OpenSky Network, opensky-network.org.</p></div>';
+        'The Pages workflow refreshes it about every hour.</p><p class="src">Source: The OpenSky Network, opensky-network.org.</p></div>';
       var air = A.list.filter(function (a) { return !a.ground; }), cn = {}, em = A.list.filter(function (a) { return SQ[a.sq]; });
       air.forEach(function (a) { cn[a.country] = (cn[a.country] || 0) + 1; });
       var hi = air.filter(function (a) { return a.alt; }).sort(function (a, b) { return b.alt - a.alt; }).slice(0, 6), fa = air.filter(function (a) { return a.v; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 6);

@@ -40,19 +40,28 @@
   }
 
   var xs = new Float32Array(0), ys = new Float32Array(0), drawn = 0;
-  OS.layer({ id: 'ships', label: 'Vessels (AIS)', color: '#33e0b8', order: 2, z: 20,
+  // Drawn above the satellites (z 30), each mark outlined so it reads on land, sea and the night side. The open feed covers
+  // the Finnish coastal AIS network only, so at whole-globe zoom the cluster is labelled to say where the ships are.
+  OS.layer({ id: 'ships', label: 'Vessels (AIS)', color: '#33e0b8', order: 2, z: 32,
     draw: function (g, VW) {
       var L = V.list, n = L.length; if (xs.length < n) { xs = new Float32Array(n); ys = new Float32Array(n); }
-      var big = VW.zoom > 4;
+      var big = VW.zoom > 3, r = Math.min(8, 3 + VW.zoom * 0.3), z = VW.zoom > 1.6 ? 3.4 : 2.8;
+      g.strokeStyle = 'rgba(5,6,20,.85)'; g.lineWidth = 1;
       for (var i = 0; i < n; i++) {
         var s = L[i], p = VW.p3(s.lon, s.lat, 0); xs[i] = -1e4; if (!p[2] || p[3] <= 0) continue; xs[i] = p[0]; ys[i] = p[1];
         g.fillStyle = TYPES[s.ti][2];
         if (big && s.sog > 0.5 && s.cog != null) {
-          var a = (s.cog - 90) * Math.PI / 180, r = 5; g.beginPath(); g.moveTo(p[0] + Math.cos(a) * r * 1.6, p[1] + Math.sin(a) * r * 1.6);
-          g.lineTo(p[0] + Math.cos(a + 2.5) * r, p[1] + Math.sin(a + 2.5) * r); g.lineTo(p[0] + Math.cos(a - 2.5) * r, p[1] + Math.sin(a - 2.5) * r); g.closePath(); g.fill();
-        } else { var z = big ? 3.4 : 2; g.fillRect(p[0] - z / 2, p[1] - z / 2, z, z); }
+          var a = (s.cog - 90) * Math.PI / 180; g.beginPath(); g.moveTo(p[0] + Math.cos(a) * r * 1.6, p[1] + Math.sin(a) * r * 1.6);
+          g.lineTo(p[0] + Math.cos(a + 2.5) * r, p[1] + Math.sin(a + 2.5) * r); g.lineTo(p[0] + Math.cos(a - 2.5) * r, p[1] + Math.sin(a - 2.5) * r); g.closePath(); g.fill(); g.stroke();
+        } else { var q = big ? 4.2 : z; g.fillRect(p[0] - q / 2, p[1] - q / 2, q, q); if (big) g.strokeRect(p[0] - q / 2, p[1] - q / 2, q, q); }
       }
       drawn = n;
+      if (n && VW.zoom < 2.5) {   // say where the live ships are when the whole globe is in view
+        var c = VW.p3(24, 60.5, 0);
+        if (c[2] && c[3] > 0) { g.font = '600 11px ui-monospace,monospace'; g.fillStyle = '#33e0b8'; g.strokeStyle = 'rgba(5,6,20,.9)'; g.lineWidth = 3;
+          var lbl = 'AIS · ' + OS.num(n) + ' ships'; g.strokeText(lbl, c[0] + 14, c[1] - 10); g.fillText(lbl, c[0] + 14, c[1] - 10);
+          g.beginPath(); g.arc(c[0], c[1], 16, 0, 7); g.strokeStyle = 'rgba(51,224,184,.7)'; g.lineWidth = 1.2; g.stroke(); }
+      }
     },
     pick: function (x, y) { var r = OS.nearest(xs, ys, drawn, x, y); if (!r) return null; return { d: r.d, open: function () { V.show(V.list[r.i]); } }; } });
 
