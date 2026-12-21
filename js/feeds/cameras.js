@@ -10,7 +10,7 @@
   var C = OS.state.cams = { list: [], sources: [], counts: {}, updated: 0, from: '' };
   var COLOR = '#ff5fd2';
   // where each publisher's cluster is labelled at whole-globe zoom, and where "Fly to" goes
-  var PLACES = { nyc: [-73.97, 40.75, 1200], tfl: [-0.12, 51.51, 1200], caltrans: [-119.4, 36.4, 40], digitraffic: [25.5, 63.5, 30], lta: [103.82, 1.35, 900] };
+  var PLACES = { nyc: [-73.97, 40.75, 1200], tfl: [-0.12, 51.51, 1200], caltrans: [-119.4, 36.4, 40], digitraffic: [22, 66.5, 30], lta: [103.82, 1.35, 900] };
   var SG = 'https://api.data.gov.sg/v1/transport/traffic-images';
   OS.feed('cctv', { label: 'Public street and road cameras (NYC DOT, TfL, Caltrans, Fintraffic, LTA)', short: 'Cameras', source: 'https://webcams.nyctmc.org/',
     license: 'Each picture is its publisher\'s: NYC DOT; Powered by TfL Open Data; Caltrans; Fintraffic / digitraffic.fi CC BY 4.0; Singapore Open Data Licence' });
@@ -76,6 +76,10 @@
       var slot = document.getElementById('camVideo'); if (!slot) return;
       slot.innerHTML = '<video controls autoplay muted playsinline preload="auto" src="' + OS.safeUrl(c.video) + '"></video>';
       pv.hidden = true;
+      var v = slot.querySelector('video');
+      if (v) v.addEventListener('error', function () {   // some browsers say they might play HLS and then cannot
+        slot.innerHTML = '<p class="note warn">This browser cannot play the stream here. Try Caltrans QuickMap, or open OsNit in Safari or on a phone.</p>';
+      });
     });
   }
   function refresh(c) {
@@ -99,7 +103,7 @@
     var pics = key === 'lta' ? figure('', 'Latest picture', 0) : vs.map(function (u, k) { return figure(u, vs.length > 1 ? 'View ' + (k + 1) + ' of ' + vs.length : 'Latest picture', k); }).join('');
     var vid = (clip || hls) ? '<div id="camVideo" class="camVideo"></div><button class="mini" data-camvideo="1">' + (clip ? 'Play the latest 10-second clip' : 'Watch live video') + '</button>' : '';
     var links = [[s[5], s[2]]];
-    if (key === 'caltrans' && c.video && !hls) links.push(['https://quickmap.dot.ca.gov/', 'Caltrans QuickMap (live video)']);
+    if (key === 'caltrans' && c.video) links.push(['https://quickmap.dot.ca.gov/', 'Caltrans QuickMap (live video)']);
     if (key === 'nyc') links.push(['https://webcams.nyctmc.org/cameras/' + encodeURIComponent(c.id), 'This camera on NYC DOT']);
     OS.inspect(OS.details({ kind: 'Street camera · ' + (s[1] || ''), color: COLOR, title: c.name, sub: c.area,
       rows: [['Publisher', s[2] || ''], ['Position', OS.ll(c.lat, c.lon)], ['Refreshes', 'every ' + Math.max(5, s[6] || 60) + ' s while open'],
