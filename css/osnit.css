@@ -149,3 +149,10 @@ pre.code { font: 11.5px/1.5 var(--mono); background: rgba(0, 0, 0, .35); border:
 .inspect .sub { margin: 2px 0 0; } .inspect .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .inspect .more { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; } .inspect .more span { width: 100%; font: 700 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
 @media (max-width: 760px) { .inspect { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 55%; } .pickList li { padding: 10px 0; } }
+
+/* close-up live map: style switch and the tile credit */
+.mapStyle { position: absolute; right: 12px; bottom: 34px; z-index: 6; background: rgba(7, 6, 15, .85); }
+.mapCredit { position: absolute; right: 12px; bottom: 10px; z-index: 6; max-width: 60%; font: 10px var(--mono); color: var(--dim); background: rgba(7, 6, 15, .7); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tog select { margin-left: auto; font-size: 12px; }
+@media (max-width: 760px) { .mapStyle { bottom: 30px; right: 8px; } .mapCredit { right: 8px; bottom: 6px; max-width: 80%; } }
+.hud.bl { right: 140px; }

@@ -26,11 +26,12 @@
     OUT[0] = V.cx + V.R * X; OUT[1] = V.cy - V.R * Y; OUT[2] = (r[2] > 0 || X * X + Y * Y > 1) ? 1 : 0; OUT[3] = r[2];
     return OUT;
   };
+  V.MAXZ = 60000;   // set from the screen size in resize()
   V.visibleLL = function (lon, lat) { return rot(lon, lat)[2] > 0; };
   V.invert = function (x, y) { return proj.invert([x, y]); };
   V.redraw = function () { dirty = true; };
   V.geo = function (g, geo) { g.beginPath(); path(geo); };   // trace a GeoJSON object on the globe (clipped at the limb)
-  V.goto = function (lon, lat, zoom) { target = { lon: lon, lat: Math.max(-89, Math.min(89, lat)), zoom: zoom || V.zoom, t0: performance.now(), from: { lon: V.lon, lat: V.lat, zoom: V.zoom } }; V.spin = false; syncSpin(); };
+  V.goto = function (lon, lat, zoom) { target = { lon: lon, lat: Math.max(-89, Math.min(89, lat)), zoom: Math.min(V.MAXZ, zoom || V.zoom), t0: performance.now(), from: { lon: V.lon, lat: V.lat, zoom: V.zoom } }; V.spin = false; syncSpin(); };
   V.select = function (s) { sel = s; dirty = true; };
   V.selected = function () { return sel; };
 
@@ -38,10 +39,12 @@
     var b = canvas.parentNode.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
     W = Math.max(200, b.width); H = Math.max(200, b.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); dirty = true;
+    // deepest zoom: about map level 19 at the equator (street level), whatever the screen size
+    V.MAXZ = Math.pow(2, 19) * 256 / (2 * Math.PI * 0.42 * Math.min(W, H)); if (V.zoom > V.MAXZ) V.zoom = V.MAXZ;
   }
   function frameSetup() {
     V.cx = W / 2; V.cy = H / 2; V.R = Math.min(W, H) * 0.42 * V.zoom;
-    proj.rotate([-V.lon, -V.lat, 0]).scale(V.R).translate([V.cx, V.cy]); setRot();
+    proj.rotate([-V.lon, -V.lat, 0]).scale(V.R).translate([V.cx, V.cy]); setRot(); V.dpr = dpr;
   }
   function drawEarth(now) {
     var g = ctx;
@@ -53,10 +56,12 @@
     var oc = g.createRadialGradient(V.cx - V.R * .3, V.cy - V.R * .35, V.R * .1, V.cx, V.cy, V.R);
     oc.addColorStop(0, '#16204a'); oc.addColorStop(1, '#070a1e');
     g.fillStyle = oc; g.beginPath(); g.arc(V.cx, V.cy, V.R, 0, 7); g.fill();
+    // close up, the live map tiles (js/tiles.js) replace the outline globe
+    var tiled = OS.tiles && OS.tiles.draw(g, V, W, H);
     // graticule
-    g.beginPath(); path(graticule); g.strokeStyle = 'rgba(160,140,255,.10)'; g.lineWidth = .7; g.stroke();
-    if (land) { g.beginPath(); path(land); g.fillStyle = '#1b1838'; g.fill(); g.strokeStyle = 'rgba(160,120,255,.55)'; g.lineWidth = .8; g.stroke(); }
-    if (borders) { g.beginPath(); path(borders); g.strokeStyle = 'rgba(200,190,255,.16)'; g.lineWidth = .5; g.stroke(); }
+    if (!tiled) { g.beginPath(); path(graticule); g.strokeStyle = 'rgba(160,140,255,.10)'; g.lineWidth = .7; g.stroke(); }
+    if (land && !tiled) { g.beginPath(); path(land); g.fillStyle = '#1b1838'; g.fill(); g.strokeStyle = 'rgba(160,120,255,.55)'; g.lineWidth = .8; g.stroke(); }
+    if (borders && !tiled) { g.beginPath(); path(borders); g.strokeStyle = 'rgba(200,190,255,.16)'; g.lineWidth = .5; g.stroke(); }
     if (V.night) {
       var s = OS.subsolar(new Date(now)), anti = [s.lon + 180, -s.lat];
       g.beginPath(); path(d3.geoCircle().center(anti).radius(90)()); g.fillStyle = 'rgba(0,0,8,.42)'; g.fill();
@@ -75,7 +80,7 @@
     OS.layers.forEach(function (l) { if (l.visible && l.draw) { try { l.draw(ctx, V, now); } catch (e) { console.error('[OsNit layer ' + l.id + ']', e); } } });
     if (sel && sel.draw) { try { sel.draw(ctx, V, now); } catch (e) { console.error(e); } }
     var hc = document.getElementById('hudCounts');
-    if (hc) hc.innerHTML = 'centre <b>' + OS.ll(V.lat, V.lon) + '</b> · zoom <b>' + V.zoom.toFixed(1) + '×</b>';
+    if (hc) hc.innerHTML = 'centre <b>' + OS.ll(V.lat, V.lon) + '</b> · zoom <b>' + (V.zoom < 100 ? V.zoom.toFixed(1) : OS.num(V.zoom)) + '×</b>' + (OS.tiles && OS.tiles.active ? ' · map level <b>' + Math.round(OS.tiles.z) + '</b>' : '');
   }
   var lastDraw = 0, anim = false;
   function loop(t) {
@@ -83,7 +88,7 @@
     if (target) {
       var u = Math.min(1, (t - target.t0) / 1200), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
       var dl = ((target.lon - target.from.lon + 540) % 360) - 180;
-      V.lon = target.from.lon + dl * e; V.lat = target.from.lat + (target.lat - target.from.lat) * e; V.zoom = target.from.zoom + (target.zoom - target.from.zoom) * e;
+      V.lon = target.from.lon + dl * e; V.lat = target.from.lat + (target.lat - target.from.lat) * e; V.zoom = target.from.zoom * Math.pow(target.zoom / target.from.zoom, e);
       dirty = true; if (u >= 1) { target = null; save(); }
     } else if (V.spin && t - lastInteract > 4000) { V.lon = (V.lon + 0.012 * Math.min(50, t - lastDraw) / 16 + 540) % 360 - 180; dirty = true; }
     anim = OS.layers.some(function (l) { return l.visible && l.animated; }) || !!sel;
@@ -104,7 +109,7 @@
     canvas.addEventListener('pointermove', function (e) {
       if (!down) return; pts[e.pointerId] = [e.clientX, e.clientY]; if (tip) tip.hidden = true;
       var ids = Object.keys(pts);
-      if (ids.length === 2 && pinch0) { var a = pts[ids[0]], b = pts[ids[1]]; V.zoom = Math.max(.6, Math.min(40, pinch0.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0.d)); moved = 99; dirty = true; return; }
+      if (ids.length === 2 && pinch0) { var a = pts[ids[0]], b = pts[ids[1]]; V.zoom = Math.max(.6, Math.min(V.MAXZ, pinch0.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0.d)); moved = 99; dirty = true; return; }
       var dx = e.clientX - down.x, dy = e.clientY - down.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
       var k = 180 / Math.PI / V.R;
       V.lon = ((down.lon - dx * k) + 540) % 360 - 180; V.lat = Math.max(-89, Math.min(89, down.lat + dy * k));
@@ -120,8 +125,12 @@
     canvas.addEventListener('pointermove', hover);
     canvas.addEventListener('pointerleave', function () { hoverQ = null; if (tip) tip.hidden = true; canvas.style.cursor = ''; });
     canvas.addEventListener('wheel', function (e) {
-      e.preventDefault(); V.zoom = Math.max(.6, Math.min(40, V.zoom * Math.exp(-e.deltaY * 0.0015))); lastInteract = performance.now(); target = null; dirty = true; save();
+      e.preventDefault(); var b = canvas.getBoundingClientRect();
+      zoomAt(e.clientX - b.left, e.clientY - b.top, V.zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0025)); lastInteract = performance.now(); target = null; save();
     }, { passive: false });
+    // double-click or double-tap: zoom in 2.5 times towards that spot
+    canvas.addEventListener('dblclick', function (e) { var b = canvas.getBoundingClientRect(), ll = V.invert(e.clientX - b.left, e.clientY - b.top);
+      if (ll && !isNaN(ll[0]) && Math.hypot(e.clientX - b.left - V.cx, e.clientY - b.top - V.cy) <= V.R) V.goto(ll[0], ll[1], Math.min(V.MAXZ, V.zoom * 2.5)); });
     window.addEventListener('resize', resize);
     var sp = document.getElementById('spin'); if (sp) { sp.checked = V.spin; sp.onchange = function () { V.spin = sp.checked; syncSpin(); }; }
     var nt = document.getElementById('night'); if (nt) { nt.checked = V.night; nt.onchange = function () { V.night = nt.checked; OS.store.set('view.night', V.night); dirty = true; }; }
@@ -169,6 +178,15 @@
     var el = document.getElementById('inspect');
     el.querySelectorAll('.pickList li').forEach(function (li) { li.onclick = function () { var k = li.getAttribute('data-k');
       if (k === 'pt') OS.emit('point', { lon: ll[0], lat: ll[1] }); else OS.openItem(shown[+k]); }; });
+  }
+  // Zoom to z keeping the place under (x, y) where it is, so you can wheel straight into a street.
+  function zoomAt(x, y, z) {
+    z = Math.max(.6, Math.min(V.MAXZ, z)); var ll = V.invert(x, y), f = 1 - V.zoom / z;
+    if (ll && !isNaN(ll[0]) && Math.hypot(x - V.cx, y - V.cy) <= V.R && z > V.zoom) {
+      var dl = ((ll[0] - V.lon + 540) % 360) - 180;
+      V.lon = ((V.lon + dl * f) + 540) % 360 - 180; V.lat = Math.max(-89, Math.min(89, V.lat + (ll[1] - V.lat) * f));
+    }
+    V.zoom = z; dirty = true;
   }
   function click(e) {
     var b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, touch = e.pointerType === 'touch' || e.pointerType === 'pen';
