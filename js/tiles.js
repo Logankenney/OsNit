@@ -4,15 +4,26 @@
    Nothing is sent but the tile requests themselves; the chosen style is kept in this browser (osnit.view.map). */
 (function (OS) {
   'use strict';
+  // All three styles come from Esri's public ArcGIS Online tile servers: no key, free for non-commercial use with the
+  // credit shown, and served from Esri's own CDN. (CARTO's basemaps, used before, began answering keyless requests with
+  // an "API KEY REQUIRED" watermark in 2026.) max is the deepest level each has real detail for; past it the sharpest
+  // tiles are enlarged. Dark is the street map drawn through a canvas filter, which keeps street-level detail; a browser
+  // without canvas filters gets Esri's dark grey canvas instead (detail to level 16).
+  var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  var STREET_CREDIT = 'Esri, HERE, Garmin, USGS, NRCan, METI, © OpenStreetMap contributors and the GIS user community';
   var STYLES = {
-    dark: { label: 'Dark', max: 20, sub: 'abcd', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', retina: true,
-      credit: '© OpenStreetMap contributors © CARTO' },
-    satellite: { label: 'Satellite', max: 19, url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-      credit: 'Imagery: Esri, Maxar, Earthstar Geographics and the GIS user community' },
-    streets: { label: 'Streets', max: 20, sub: 'abcd', url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', retina: true,
-      credit: '© OpenStreetMap contributors © CARTO' }
+    dark: { label: 'Dark', max: 19, url: ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', filter: 'invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.92) saturate(0.55)',
+      fallback: { max: 16, url: ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', labels: ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        credit: 'Esri, HERE, Garmin, © OpenStreetMap contributors and the GIS user community' },
+      credit: STREET_CREDIT },
+    satellite: { label: 'Satellite', max: 19, url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      labels: ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      credit: 'Imagery: Esri, Vantor, Earthstar Geographics and the GIS user community' },
+    streets: { label: 'Streets', max: 19, url: ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', credit: STREET_CREDIT }
   };
+  // canvas filters (Chrome, Edge, Firefox, Safari 18+); without them the dark style uses its fallback service
+  var canFilter = (function () { try { var c = document.createElement('canvas').getContext('2d'); return c && 'filter' in c; } catch (e) { return false; } })();
+  if (!canFilter) { var fb = STYLES.dark.fallback; STYLES.dark = { label: 'Dark', max: fb.max, url: fb.url, labels: fb.labels, credit: fb.credit }; }
   var ORDER = ['dark', 'satellite', 'streets', 'off'];
   var T = OS.tiles = { style: OS.store.get('view.map', 'dark'), STYLES: STYLES, from: 4.5, active: false, z: 0 };
   if (!(T.style in STYLES) && T.style !== 'off') T.style = 'dark';
@@ -86,6 +97,7 @@
     list.sort(function (a, b) { return a[2] - b[2]; });   // the middle of the screen loads first
     var layers = [['b', st.url]]; if (st.labels) layers.push(['l', st.labels]);
     layers.forEach(function (ly) {
+      g.filter = ly[0] === 'b' && st.filter ? st.filter : 'none';
       list.forEach(function (t) {
         var x = ((t[0] % n) + n) % n, y = t[1], img = tile(T.style + ly[0] + zi + '/' + x + '/' + y, url(ly[1], st, zi, x, y), true);
         if (img) { place(g, V, img, zi, t[0], y, 0, 0, img.width, img.height); return; }
@@ -97,8 +109,8 @@
         }
       });
     });
-    g.restore(); g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-    T.active = true; credit(st.credit); return true;
+    g.filter = 'none'; g.restore(); g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    T.active = true; credit(st.credit + (z > st.max + 0.5 ? ' · enlarged past level ' + st.max : '')); return true;
   };
 
   var creditEl = null, last = null;

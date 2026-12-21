@@ -57,12 +57,33 @@ def http_get(url: str, headers: dict | None = None, timeout: int = 60, data: byt
     raise last if last else TimeoutError("out of time for this agent")
 
 
+def tcp_read(host: str, port: int, seconds: float, max_bytes: int = 40_000_000) -> bytes:
+    """Read a raw TCP stream (an open AIS feed sends NMEA lines) for up to `seconds`, then close it."""
+    import socket
+    end, chunks, got = time.time() + seconds, [], 0
+    with socket.create_connection((host, port), timeout=20) as s:
+        while time.time() < end and got < max_bytes:
+            s.settimeout(max(1.0, min(10.0, end - time.time())))
+            try:
+                b = s.recv(65536)
+            except TimeoutError:
+                continue   # a quiet moment on the feed; the loop ends at `end`
+            except OSError:
+                break
+            if not b:
+                break
+            chunks.append(b)
+            got += len(b)
+    return b"".join(chunks)
+
+
 @dataclass
 class Ctx:
     get: Callable[..., bytes] = http_get
     env: dict = field(default_factory=lambda: dict(os.environ))
     now: datetime = field(default_factory=utcnow)
     sleep: Callable[[float], None] = time.sleep
+    stream: Callable[..., bytes] = tcp_read   # (host, port, seconds) -> bytes; the tests hand in recorded lines
     deadline: float | None = None   # set by the runner for each agent: epoch seconds after which it must stop
 
     def left(self) -> float:
