@@ -10,6 +10,7 @@ the collector agents in GitHub Actions about every hour and served from `data/`.
 | New in orbit, 30 days | CelesTrak GP, `GROUP=last-30-days` | live, collector fallback (`last30`) | Free public data |
 | Vessels (AIS) | Fintraffic Digitraffic Marine | live positions, collector names (`vessels`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
 | Road maintenance trucks | Fintraffic Digitraffic Road, maintenance tracking `routes/latest?domain=all` | live, collector fallback (`trucks`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
+| Street cameras (CCTV) | NYC DOT `webcams.nyctmc.org/api/cameras`; TfL `api.tfl.gov.uk/Place/Type/JamCam`; Caltrans `cwwp2.dot.ca.gov/data/d1..d12/cctv`; Fintraffic `tie.digitraffic.fi/api/weathercam/v1/stations`; LTA `api.data.gov.sg/v1/transport/traffic-images` | collector list (`cameras`); pictures live from each publisher | NYC DOT open data with credit; Powered by TfL Open Data (OGL v2); Caltrans public; CC BY 4.0 "Source: Fintraffic / digitraffic.fi"; Singapore Open Data Licence |
 | Aircraft (ADS-B) | The OpenSky Network; adsb.lol | collector (`aircraft`) | OpenSky: non-commercial research use with credit; adsb.lol: ODbL |
 | Earthquakes | USGS Earthquake Hazards Program | live | US public domain |
 | Natural events | NASA EONET v3 | live | US public domain |
@@ -37,6 +38,17 @@ There is no open, worldwide feed of commercial freight truck positions: fleet te
 like) are private to each carrier. The open truck fleet OsNit tracks is Finland's road maintenance fleet, whose contractors
 must publish their GPS routes through Digitraffic. Truck counts from road sensors (heavy-vehicle classes at TMS stations)
 would be a possible later addition.
+
+## Street cameras
+
+Only official, public traffic camera programmes, published by the agency that runs them for anyone to watch: NYC DOT
+(about 950 intersections), Transport for London's JamCams (about 900, each with a 10-second clip), Caltrans (about 3,300
+on California's highways, most with a live HLS stream that plays where the browser supports it), Fintraffic's road weather
+cameras (about 800 in Finland) and Singapore's LTA expressway cameras. Private, unsecured or "found" cameras (Insecam-style
+lists, default-password devices) are never used. NYC DOT's list does not allow reading from another site, so the
+collector fetches the list; every picture is still loaded by your browser from the publisher. Singapore's picture links
+expire within minutes, so the page asks data.gov.sg for the current one when you open a camera. Ontario 511 and WSDOT
+need a key or registration and are not included yet.
 
 ## Close-up map tiles (read by your browser when you zoom in)
 

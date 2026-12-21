@@ -16,6 +16,7 @@
 | `solarwind` | `solarwind.json` | NOAA SWPC real-time solar wind |
 | `vessels` | `vessels-meta.json` | Digitraffic vessel metadata |
 | `trucks` | `trucks.json` | Digitraffic road maintenance tracking, latest truck positions |
+| `cameras` | `cameras.json` | Public street and road cameras: NYC DOT, TfL JamCams, Caltrans (12 districts), Fintraffic weather cameras, Singapore LTA |
 | `patents` | `patents.json` | USPTO Open Data Portal (key) |
 | `news` | `news.json` | GDELT DOC 2.0 |
 

@@ -35,6 +35,7 @@ FEEDS = {
     "solarwind.json": ("solarwind", "Solar wind at L1", "NOAA SWPC", "NOAA, public domain"),
     "vessels-meta.json": ("vessels", "Vessel names and types, Finnish coastal AIS", "Fintraffic Digitraffic", "CC BY 4.0"),
     "trucks.json": ("trucks", "Road maintenance trucks, Finland, latest positions", "Fintraffic Digitraffic", "CC BY 4.0"),
+    "cameras.json": ("cameras", "Public street and road cameras: positions and picture links", "NYC DOT, TfL, Caltrans, Fintraffic, LTA", "each publisher's open terms"),
     "patents.json": ("patents", "Recent US patents on watched topics", "USPTO Open Data Portal", "USPTO, public domain"),
     "news.json": ("news", "News pulse, last 24 hours", "GDELT Project", "GDELT, open with credit; headlines link to publishers"),
 }

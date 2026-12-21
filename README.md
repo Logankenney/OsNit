@@ -3,7 +3,7 @@
 **Open-source observational intelligence: the planet, live, from public data.** https://logankenney.github.io/OsNit/
 
 One board for what can be observed about the Earth right now: every active satellite moving in real time and how space
-is used, ships on open AIS, road maintenance trucks, aircraft, earthquakes, storms, wildfires and volcanoes, space weather and the aurora,
+is used, ships on open AIS, road maintenance trucks, public street cameras, aircraft, earthquakes, storms, wildfires and volcanoes, space weather and the aurora,
 the launch manifest, asteroid close approaches, new patents in the technologies that watch the Earth, and the news
 pulse. On a 3D globe with a written situation brief, and Vela, an AI watch officer that answers from the page and
 names the source of every answer.
@@ -19,6 +19,7 @@ names the source of every answer.
 | Telescopes | 42 space telescopes, Sun watchers, weather and Earth-imaging satellites and crewed stations with their latest pictures (Hubble, Webb, SDO, SOHO, DSCOVR, GOES, Himawari, Meteosat, VIIRS, MODIS, Landsat, Sentinel-2) and links to what they are observing now. Every satellite's card also has a live feed: position, height, speed and sunlight each second and the ground under it | NOAA, NASA, ESA, EUMETSAT, JMA |
 | Maritime | ~1,000 vessels on the Finnish coastal AIS network with type, status, speed and destination | Fintraffic Digitraffic |
 | Trucks | Live road maintenance trucks in Finland (snowploughs, salting and sanding trucks, graders, inspection vans) with their task, heading and last route | Fintraffic Digitraffic |
+| Cameras | About 6,000 public street and road cameras (NYC DOT, TfL JamCams, Caltrans, Fintraffic, Singapore LTA): the live picture of any camera, TfL video clips and Caltrans live video, the cameras nearest the middle of the map, and camera names on the street-level map | NYC DOT, TfL, Caltrans, Fintraffic, LTA |
 | Air | An ADS-B snapshot with emergency squawks flagged | The OpenSky Network, else adsb.lol |
 | Earth | M2.5+ earthquakes (7 days), open natural events, US extreme and severe warnings | USGS, NASA EONET, NWS |
 | Space weather | Kp, NOAA R/S/G scales, X-ray flares, solar wind, aurora oval | NOAA SWPC |
