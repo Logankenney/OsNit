@@ -21,6 +21,7 @@ the collector agents in GitHub Actions about every hour and served from `data/`.
 | Patents | USPTO Open Data Portal | collector (`patents`), needs `USPTO_ODP_API_KEY` | US public data; USPTO API terms |
 | News pulse | The GDELT Project, DOC 2.0 API | collector (`news`) | Free and open with credit; one call every five seconds |
 | Map | Natural Earth via world-atlas | bundled | Public domain / ISC |
+| Telescope and satellite pictures (Telescopes tab, satellite cards) | NOAA NESDIS STAR (GOES), NOAA SWPC (SUVI), NASA SDO, ESA/NASA SOHO, NASA EPIC (DSCOVR), JMA (Himawari), EUMETSAT (Meteosat), NASA GIBS (VIIRS, MODIS, HLS), ESA/Hubble and ESA/Webb image feeds, NASA Image Library | live: the browser loads each picture from its publisher | NOAA and NASA public domain; ESA/Hubble and ESA/Webb CC BY 4.0; EUMETSAT and JMA free with credit; each picture is credited on its card |
 
 Feeds tried and not used from the browser because they do not allow cross-origin reads: OpenSky, adsb.lol, GDELT,
 PatentsView, SWPC solar wind, JPL CAD, GDACS, NASA FIRMS. The collector reads the ones OsNit uses.

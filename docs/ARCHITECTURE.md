@@ -20,6 +20,14 @@ tests/            offline collector tests
 (Float32Array positions), so the page stays smooth. Selecting a satellite draws its ground track (±50 minutes), its
 footprint and, when you have chosen a point, its passes.
 
+**Eyes in space.** `js/feeds/eyes.js` is a catalogue of telescopes, Sun watchers, weather and Earth imagers and crewed
+stations, keyed by NORAD id (`OS.state.eyes.of(norad)`), each with its feeds: a fixed "latest" picture the publisher
+overwrites, a NASA GIBS daily mosaic around the satellite's ground point, an ESA image RSS feed, the NASA Image Library or
+DSCOVR EPIC. When a satellite card opens, `satellites.js` calls `OS.state.eyes.attach(i)`, which adds a live feed updated
+every second (position, height, speed, sunlight), the satellite's own pictures if it has any, the ground under it and
+tracking links. Nothing is copied or collected: the browser loads each picture from its publisher. Objects too far out to
+draw (Webb, SOHO, DSCOVR) open their own card from the Telescopes tab.
+
 **Feeds.** Each feed registers with `OS.feed` (status pill and Sources row), draws through `OS.layer` and shows a tab
 through `OS.tab`. `OS.localOrLive(name, url)` prefers the collector snapshot in `data/` and falls back to the live API.
 
