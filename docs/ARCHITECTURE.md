@@ -35,10 +35,10 @@ through `OS.tab`. `OS.localOrLive(name, url)` prefers the collector snapshot in 
 flags, Kp ≥ 5, M and X flares, NOAA scales ≥ 2, emergency squawks, launches within 24 h, asteroids inside one lunar
 distance, storms, volcanoes, extreme warnings). No model writes it.
 
-**Close-up map.** Past map level 4.5 the globe fills with Web Mercator tiles (CARTO dark or Voyager streets, or Esri
-World Imagery with place labels), chosen under View or with the Map button on the globe and kept in this browser. Each
+**Close-up map.** Past map level 4.5 the globe fills with Web Mercator tiles (Esri's no-key ArcGIS Online servers: the
+World Street Map, the same map darkened by a canvas filter, or World Imagery with place labels), chosen under View or with the Map button on the globe and kept in this browser. Each
 tile is cut into pieces placed by three projected corners, so it follows the curve of the globe. The wheel zooms towards
-the pointer, double-click or double-tap zooms in 2.5 times, and the deepest zoom is about map level 21 at the equator (tiles past a style's own deepest level, 19 or 20, are enlarged).
+the pointer, double-click or double-tap zooms in 2.5 times, and the deepest zoom is about map level 21 at the equator (past level 19, where the free tiles stop, the sharpest tiles are enlarged).
 The tile credit shows bottom right whenever tiles are on screen.
 
 **Map items you can click.** Every layer whose marks can be clicked gives `hits()` (the screen positions it filled while
