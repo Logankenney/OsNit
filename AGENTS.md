@@ -12,10 +12,12 @@
 | `last30` | `last30.json` | CelesTrak, objects launched in the last 30 days |
 | `launches` | `launches.json` | Launch Library 2, upcoming and previous |
 | `neo` | `neo.json` | NASA NeoWs, 7 days |
-| `aircraft` | `aircraft.json` | OpenSky state vectors, else adsb.lol around 22 busy regions |
+| `aircraft` | `aircraft.json` | OpenSky state vectors (worldwide), else adsb.lol within 250 nm of 52 points on every continent |
 | `solarwind` | `solarwind.json` | NOAA SWPC real-time solar wind |
 | `vessels` | `vessels-meta.json` | Digitraffic vessel metadata |
+| `vessels_no` | `vessels-no.json` | Kystverket open AIS stream (Norwegian waters), about 110 s of NMEA decoded by `collector/ais.py` |
 | `trucks` | `trucks.json` | Digitraffic road maintenance tracking, latest truck positions |
+| `trucks_us` | `trucks-us.json` | Iowa DOT snowplough AVL (public ArcGIS feature service) |
 | `patents` | `patents.json` | USPTO Open Data Portal (key) |
 | `news` | `news.json` | GDELT DOC 2.0 |
 

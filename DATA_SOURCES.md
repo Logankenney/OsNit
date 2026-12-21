@@ -44,3 +44,10 @@ would be a possible later addition.
 |---|---|---|
 | Dark, Streets | CARTO basemaps (dark_all, Voyager) from OpenStreetMap data | © OpenStreetMap contributors © CARTO; free for non-commercial use with credit |
 | Satellite | Esri World Imagery, with Esri World Boundaries and Places labels | Esri, Maxar, Earthstar Geographics and the GIS user community; credit shown on the map |
+
+## Wider coverage (added 2026-12-21)
+
+| Feed | Provider | How | Terms |
+|---|---|---|---|
+| Ships, Norwegian waters | Kystverket (Norwegian Coastal Administration) open AIS, TCP 153.44.253.27:5631 | collector listens about 110 s each run (agent `vessels_no`) | NLOD; fishing boats under 15 m and leisure craft under 45 m left out |
+| Snowploughs, Iowa (USA) | Iowa DOT AVL feature service (ArcGIS Online) | read live by the page every 2 minutes; agent `trucks_us` keeps a fallback | CC BY 4.0 |

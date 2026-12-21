@@ -98,7 +98,7 @@
       });
     });
     g.restore(); g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-    T.active = true; credit(st.credit); return true;
+    T.active = true; credit(st.credit + (z > st.max + 0.5 ? ' · enlarged past level ' + st.max : '')); return true;
   };
 
   var creditEl = null, last = null;
