@@ -1,0 +1,60 @@
+/* OsNit shell (js/shell.js): toolbar, toasts, keyboard help, and the phone and tablet layout. */
+.toolbar { display: flex; gap: 5px; flex: none; }
+.tb { font: 600 11.5px var(--mono); padding: 5px 9px; border-radius: 999px; letter-spacing: .03em; }
+.tb.on { border-color: var(--warn); color: var(--warn); background: rgba(255, 195, 77, .12); }
+.onlySmall { display: none; }
+
+.toasts { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 6px; width: min(520px, 94vw); pointer-events: none; }
+.toast { pointer-events: auto; background: rgba(12, 10, 28, .97); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: opacity .4s, transform .4s; }
+.toast.out { opacity: 0; transform: translateY(-6px); }
+.toast.warn { border-color: rgba(255, 195, 77, .6); } .toast.hi { border-color: var(--bad); box-shadow: 0 0 24px rgba(255, 94, 94, .3), 0 10px 30px rgba(0, 0, 0, .5); }
+.toast .lvl { font: 700 10px var(--mono); padding: 1px 6px; border-radius: 6px; margin-right: 6px; } .toast .mini { margin: 0 0 0 6px; }
+
+.keyHelp { position: fixed; inset: 0; z-index: 70; background: rgba(3, 2, 10, .6); display: grid; place-items: center; }
+.keyHelp .kh { position: relative; background: rgba(12, 10, 28, .98); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; width: min(420px, 92vw); }
+.keyHelp h3 { margin: 0 0 6px; font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.keyHelp .x { position: absolute; top: 10px; right: 10px; }
+kbd { font: 600 11px var(--mono); background: rgba(160, 120, 255, .15); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
+
+@media (max-width: 1100px) {
+  .onlySmall { display: inline-block; } .notSmall { display: none; }
+  .toolbar { margin-left: auto; }
+  /* layers and view: a drawer instead of a list at the very bottom of the page */
+  .stage .layers { position: fixed; top: 58px; left: 0; bottom: 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-102%); transition: transform .22s ease;
+    background: rgba(9, 7, 20, .98); border-right: 1px solid var(--line); box-shadow: 10px 0 40px rgba(0, 0, 0, .6); padding: 10px 12px 40px; order: 0; }
+  body.layersOpen .stage .layers { transform: none; }
+  .drawerClose { float: right; margin: 0; }
+  /* one row of tabs that scrolls sideways, kept in reach while you read */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; position: sticky; top: 58px; z-index: 6; background: rgba(7, 6, 15, .96); padding-right: 64px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; }
+  .tabBody { overflow: visible; padding-bottom: 120px; }
+}
+@media (max-width: 760px) {
+  .top { height: 52px; } .stage { margin-top: 52px; } .stage .layers, .tabs { top: 52px; } .toasts { top: 58px; }
+  .brand .mark { width: 28px; height: 28px; } .brand h1 { font-size: 18px; }
+  .clock { font-size: 15px; } .clock small { display: none; }
+  .tb { padding: 5px 8px; font-size: 11px; }
+  .globeWrap { height: 60vh; height: 60svh; }
+  .hud.bl { display: none; }
+  .search { left: 8px; right: 8px; width: auto; top: 8px; }
+  .inspect { top: auto; }
+  .vela { bottom: 38px; right: 8px; } .velaToggle canvas { width: 40px; height: 40px; }
+  .velaPanel { width: 94vw; max-height: 72svh; }
+  .velaHead canvas { width: 72px; height: 72px; }
+  .bars .row { grid-template-columns: 92px 1fr 48px; }
+}
+@media (max-width: 380px) { .brand h1 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stage .layers, .toast { transition: none; } }
+
+/* the header keeps one tidy block of feed pills next to the toolbar */
+@media (min-width: 1101px) {
+  .top .feeds { gap: 3px 4px; max-height: 50px; overflow: hidden; align-content: center; }
+  .top .pill { font-size: 10px; padding: 2px 6px; }
+}
+@media (min-width: 1101px) and (max-width: 1700px) {
+  .quarantine .qmore { display: none; }
+  #localt { display: none; }
+}
+@media (min-width: 1101px) and (max-width: 1500px) { .top .pill.off { display: none; } }
+@media (min-width: 1101px) { .hud.bl { left: 150px; } }   /* clear of the Ask Vela button */
