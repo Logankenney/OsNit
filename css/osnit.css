@@ -159,3 +159,10 @@ figure.eye figcaption { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 .eyeTile .eyeHead { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; }
 .eyeTile .eyeHead b { display: block; font-size: 13px; } .eyeTile .eyeHead small { display: block; color: var(--dim); font-size: 11px; } .eyeTile .eyeHead small.w { color: var(--faint); font-family: var(--mono); }
 .eyeTile .note { font-size: 11px; }
+
+/* close-up live map: style switch and the tile credit */
+.mapStyle { position: absolute; right: 12px; bottom: 34px; z-index: 6; background: rgba(7, 6, 15, .85); }
+.mapCredit { position: absolute; right: 12px; bottom: 10px; z-index: 6; max-width: 60%; font: 10px var(--mono); color: var(--dim); background: rgba(7, 6, 15, .7); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tog select { margin-left: auto; font-size: 12px; }
+@media (max-width: 760px) { .mapStyle { bottom: 30px; right: 8px; } .mapCredit { right: 8px; bottom: 6px; max-width: 80%; } }
+.hud.bl { right: 140px; }

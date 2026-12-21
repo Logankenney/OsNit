@@ -5,6 +5,7 @@ index.html ── css/osnit.css
   js/vendor/      d3-geo, d3-array, topojson-client, satellite.js (served from this repository)
   js/core.js      OS namespace: events, fetch with timeout, feeds and their pills, layers, tabs, ticker, helpers
   js/globe.js     orthographic globe on a canvas: land, borders, night, layers by z, drag/zoom/click, picking
+  js/tiles.js     the close-up live map: dark, satellite or street tiles once you zoom in, down to street level
   js/charts.js    small bar and line charts on canvas
   js/feeds/*.js   one file per feed: load (snapshot or live), a globe layer, a tab (lookup.js: airline and flag lists)
   js/brief.js     the rule-based brief and the Sources tab
@@ -33,6 +34,12 @@ through `OS.tab`. `OS.localOrLive(name, url)` prefers the collector snapshot in 
 **The brief.** `OS.brief.findings()` turns every feed into ranked findings by fixed thresholds (M6+ quakes, tsunami
 flags, Kp ≥ 5, M and X flares, NOAA scales ≥ 2, emergency squawks, launches within 24 h, asteroids inside one lunar
 distance, storms, volcanoes, extreme warnings). No model writes it.
+
+**Close-up map.** Past map level 4.5 the globe fills with Web Mercator tiles (CARTO dark or Voyager streets, or Esri
+World Imagery with place labels), chosen under View or with the Map button on the globe and kept in this browser. Each
+tile is cut into pieces placed by three projected corners, so it follows the curve of the globe. The wheel zooms towards
+the pointer, double-click or double-tap zooms in 2.5 times, and the deepest zoom is about map level 19 at the equator.
+The tile credit shows bottom right whenever tiles are on screen.
 
 **Map items you can click.** Every layer whose marks can be clicked gives `hits()` (the screen positions it filled while
 drawing) and `describe(i)` (kind, colour, title, a short line, its `[lon, lat, altKm]` and `open()`). `js/globe.js` uses
