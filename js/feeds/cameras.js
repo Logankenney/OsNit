@@ -10,7 +10,7 @@
   var C = OS.state.cams = { list: [], sources: [], counts: {}, updated: 0, from: '' };
   var COLOR = '#ff5fd2';
   // where each publisher's cluster is labelled at whole-globe zoom, and where "Fly to" goes
-  var PLACES = { nyc: [-73.97, 40.75, 1200], tfl: [-0.12, 51.51, 1200], caltrans: [-119.4, 36.4, 40], digitraffic: [22, 66.5, 30], lta: [103.82, 1.35, 900] };
+  var PLACES = { nyc: [-73.97, 40.75, 1200], tfl: [-0.12, 51.51, 1200], caltrans: [-119.4, 36.4, 40], digitraffic: [25.5, 63.5, 30, 22, 66.5], lta: [103.82, 1.35, 900] };
   var SG = 'https://api.data.gov.sg/v1/transport/traffic-images';
   OS.feed('cctv', { label: 'Public street and road cameras (NYC DOT, TfL, Caltrans, Fintraffic, LTA)', short: 'Cameras', source: 'https://webcams.nyctmc.org/',
     license: 'Each picture is its publisher\'s: NYC DOT; Powered by TfL Open Data; Caltrans; Fintraffic / digitraffic.fi CC BY 4.0; Singapore Open Data Licence' });
@@ -44,7 +44,7 @@
     g.font = '600 11px ui-monospace,monospace'; g.strokeStyle = 'rgba(5,6,20,.9)'; g.lineWidth = 3; g.fillStyle = COLOR;
     if (V.zoom < 2.5) {
       C.sources.forEach(function (s) {
-        var n = C.counts[s[0]], at = PLACES[s[0]]; if (!n || !at) return; var p = V.p3(at[0], at[1], 0); if (!p[2] || p[3] <= 0) return;
+        var n = C.counts[s[0]], at = PLACES[s[0]]; if (!n || !at) return; var p = V.p3(at.length > 3 ? at[3] : at[0], at.length > 3 ? at[4] : at[1], 0); if (!p[2] || p[3] <= 0) return;
         var lbl = 'CCTV · ' + s[1] + ' ' + OS.num(n); g.strokeText(lbl, p[0] - 12 - g.measureText(lbl).width, p[1] + 4); g.fillText(lbl, p[0] - 12 - g.measureText(lbl).width, p[1] + 4);
       });
     } else if (OS.tiles && OS.tiles.active && OS.tiles.z >= 14) {   // street level: name the cameras in view
@@ -131,7 +131,7 @@
       if (!C.list.length) return '<p class="note">Loading the public street camera list…</p>';
       var V = OS.view, near = C.nearest(V.lat, V.lon, 8, 400);
       var bySrc = C.sources.map(function (s) { return [s[1] + ' · ' + s[2], C.counts[s[0]] || 0, COLOR]; }).filter(function (r) { return r[1]; });
-      var fly = C.sources.filter(function (s) { return C.counts[s[0]] && PLACES[s[0]]; }).map(function (s) { var p = PLACES[s[0]]; return '<button data-goto="' + p.join(',') + '">' + OS.esc(s[1]) + '</button>'; }).join(' ');
+      var fly = C.sources.filter(function (s) { return C.counts[s[0]] && PLACES[s[0]]; }).map(function (s) { var p = PLACES[s[0]]; return '<button data-goto="' + p.slice(0, 3).join(',') + '">' + OS.esc(s[1]) + '</button>'; }).join(' ');
       var card = function (x) {
         var c = x[1], u = views(c)[0];
         return '<li onclick="OS.state.cams.showAt(' + c.i + ')"><span class="m" style="color:' + COLOR + '">' + (x[0] < 10 ? OS.num(x[0], 1) : OS.num(x[0])) + '</span><span>' + OS.esc(c.name) + '<small>' + OS.esc(c.area) + '</small>' +
