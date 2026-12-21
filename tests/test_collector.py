@@ -71,6 +71,13 @@ def answers(url, **kw):
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.47, 65.01]},
              "properties": {"id": 902, "time": "2026-12-04T11:40:00Z", "tasks": [], "direction": None, "domain": "autori-oulu"}},
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": []}, "properties": {"id": 903}}]}).encode())
+    if "AVL_Direct_View" in url:
+        assert "f=geojson" in url and "outSR=4326" in url
+        return json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-93.61, 41.59]},
+             "properties": {"LABEL": "A32541", "HEADING": 271.0, "VELOCITY": 31.0, "LOGDT": 1764849600000, "ACTIVE_MATERIAL": "Salt Brine", "ROUTE_NAME": "I-35 N",
+                            "GARAGE_NAME": "Ames", "FRONTPLOWSTATE": 1, "SOLIDRATE": 0, "LIQUIDRATE": 40, "AIRTEMP": 28.0, "ROADTEMP": 30.0}},
+            {"type": "Feature", "geometry": None, "properties": {"LABEL": "NOPOS"}}]}).encode()
     if "digitraffic" in url:
         assert kw["headers"]["Accept-Encoding"] == "gzip"
         return gzip.compress(json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode())
@@ -88,8 +95,23 @@ def answers(url, **kw):
     raise OSError("no recorded answer for " + url)
 
 
-def ctx(env=None, get=answers):
-    return Ctx(get=get, env=env or {}, now=NOW, sleep=lambda s: None)
+# Recorded lines from an open AIS feed: a position (type 1), a two-part voyage report (type 5) for the same ship,
+# a class B position (type 18) behind a Kystverket tag block, and noise the decoder must skip.
+AIS_LINES = "\r\n".join([
+    "!AIVDM,1,1,,B,177KQJ5000G?tO`K>RA1wUbN0TKH,0*5C",
+    "!AIVDM,2,1,1,A,55?MbV02;H;s<HtKR20EHE:0@T4@Dn2222222216L961O5Gf0NSQEp6ClRp8,0*1C",
+    "!AIVDM,2,2,1,A,88888888880,2*25",
+    "\\s:2573345,c:1734567890*0A\\!BSVDM,1,1,,B,B52K>;h00Fc>jpUlNV@ikwpUoP06,0*4C",
+    "$GPGGA,garbage", "!AIVDM,1,1,,A,###,0*00"]) + "\r\n"
+
+
+def ais_stream(host, port, seconds, **kw):
+    assert port == 5631 and seconds >= 20
+    return AIS_LINES.encode()
+
+
+def ctx(env=None, get=answers, stream=ais_stream):
+    return Ctx(get=get, env=env or {}, now=NOW, sleep=lambda s: None, stream=stream)
 
 
 class CollectorTest(unittest.TestCase):
@@ -134,6 +156,17 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(len(first[7]), 12)                          # the trail is thinned
         self.assertEqual(tr["trucks"][1][5:], [["OTHER"], "autori-oulu", []])
         self.assertEqual(tr["domains"], {"state-roads": 1, "autori-oulu": 1})
+        no = self.load("vessels-no.json")["vessels"]
+        self.assertEqual([v[0] for v in no], [338087471, 477553000])
+        self.assertEqual(no[1][1:3], [-122.34583, 47.58283])
+        self.assertEqual(no[1][3:7], [0.0, 51.0, 181, 5])
+        self.assertEqual(no[0][3:5], [0.1, 79.6])   # class B, from behind the tag block
+        # the voyage report is for a ship that sent no position, so it adds no row
+        self.assertNotIn(351759000, [v[0] for v in no])
+        us = self.load("trucks-us.json")["trucks"]
+        self.assertEqual(len(us), 1)
+        self.assertEqual(us[0][:7], ["A32541", -93.61, 41.59, 271, 1764849600000, ["PLOUGHING_AND_SLUSH_REMOVAL", "SALTING"], "iowa-dot"])
+        self.assertEqual(us[0][8]["route"], "I-35 N")
         pat = self.load("patents.json")
         self.assertEqual(pat["status"], "ok")
         self.assertEqual(pat["topics"][0]["items"][0], {"number": "12345678", "title": "Satellite thing", "date": "2026-12-01", "assignees": ["ACME"]})
@@ -147,7 +180,7 @@ class CollectorTest(unittest.TestCase):
         idx = self.load("api/v1/index.json")
         self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
         self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
-        self.assertEqual(len(idx["feeds"]), 14)
+        self.assertEqual(len(idx["feeds"]), 16)
         self.assertTrue(all(f["url"].startswith("https://logankenney.github.io/OsNit/data/") and f["bytes"] > 0 for f in idx["feeds"]))
         ev = self.load("api/v1/events.json")
         self.assertEqual(ev["count"], len(ev["events"]))
@@ -166,7 +199,7 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(all(len(e["time"]) == 20 and e["time"].endswith("Z") for e in ev["events"]), [e["time"] for e in ev["events"]])
         br = self.load("api/v1/brief.json")
         self.assertEqual(sum(br["counts"].values()), ev["count"])
-        self.assertEqual(br["feeds"], {"ok": 14, "stale": 0, "total": 14})
+        self.assertEqual(br["feeds"], {"ok": 16, "stale": 0, "total": 16})
         self.assertEqual(br["lines"][0]["id"], first["id"])
 
     def test_kp_reads_the_old_header_row_shape_too(self):

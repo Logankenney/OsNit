@@ -42,5 +42,14 @@ would be a possible later addition.
 
 | Style | Provider | Terms |
 |---|---|---|
-| Dark, Streets | CARTO basemaps (dark_all, Voyager) from OpenStreetMap data | © OpenStreetMap contributors © CARTO; free for non-commercial use with credit |
-| Satellite | Esri World Imagery, with Esri World Boundaries and Places labels | Esri, Maxar, Earthstar Geographics and the GIS user community; credit shown on the map |
+| Streets, Dark | Esri World Street Map (Dark is the same map drawn through a canvas filter; browsers without canvas filters get Esri World Dark Gray Canvas, detail to level 16) | No key; Esri, HERE, Garmin, USGS, NRCan, METI, © OpenStreetMap contributors; free for non-commercial use with the credit shown |
+| Satellite | Esri World Imagery, with Esri World Boundaries and Places labels | No key; Esri, Vantor, Earthstar Geographics and the GIS user community; credit shown on the map |
+
+All three come from Esri's public ArcGIS Online tile servers (server.arcgisonline.com). Real detail goes to level 19; past that the map enlarges the sharpest tiles. CARTO's basemaps were dropped on 2026-12-21: they now need a key and watermark keyless tiles "API KEY REQUIRED".
+
+## Wider coverage (added 2026-12-21)
+
+| Feed | Provider | How | Terms |
+|---|---|---|---|
+| Ships, Norwegian waters | Kystverket (Norwegian Coastal Administration) open AIS, TCP 153.44.253.27:5631 | collector listens about 110 s each run (agent `vessels_no`) | NLOD; fishing boats under 15 m and leisure craft under 45 m left out |
+| Snowploughs, Iowa (USA) | Iowa DOT AVL feature service (ArcGIS Online) | read live by the page every 2 minutes; agent `trucks_us` keeps a fallback | CC BY 4.0 |

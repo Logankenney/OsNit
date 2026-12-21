@@ -89,6 +89,7 @@
     function col(o) { return spec.colorOf ? spec.colorOf(o) || spec.color : spec.color; }
     var l = {};
     Object.keys(spec).forEach(function (k) { l[k] = spec[k]; });
+    delete l.sub;   // a layer's own sub is the text under it in the layer list; spec.sub (per item) stays with describe()
     l.draw = function (g, V) {
       items = spec.list() || []; n = items.length; if (xs.length < n) { xs = new Float32Array(n); ys = new Float32Array(n); }
       var big = V.zoom > (spec.arrowZoom || 3), r = Math.min(8, 3 + V.zoom * 0.3), q = spec.size || (V.zoom > 1.6 ? 3.4 : 2.8);

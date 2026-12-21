@@ -39,8 +39,9 @@
     var b = canvas.parentNode.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
     W = Math.max(200, b.width); H = Math.max(200, b.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); dirty = true;
-    // deepest zoom: about map level 19 at the equator (street level), whatever the screen size
-    V.MAXZ = Math.pow(2, 19) * 256 / (2 * Math.PI * 0.42 * Math.min(W, H)); if (V.zoom > V.MAXZ) V.zoom = V.MAXZ;
+    // deepest zoom: about map level 21 at the equator (building level), whatever the screen size; past a map style's
+    // own deepest level (19 or 20) its sharpest tiles are enlarged (js/tiles.js)
+    V.MAXZ = Math.pow(2, 21) * 256 / (2 * Math.PI * 0.42 * Math.min(W, H)); if (V.zoom > V.MAXZ) V.zoom = V.MAXZ;
   }
   function frameSetup() {
     V.cx = W / 2; V.cy = H / 2; V.R = Math.min(W, H) * 0.42 * V.zoom;
