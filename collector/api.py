@@ -39,6 +39,7 @@ FEEDS = {
     "trucks-us.json": ("trucks_us", "Iowa DOT snowploughs, latest positions", "Iowa DOT AVL", "CC BY 4.0"),
     "vessels-world.json": ("vessels_world", "Ships worldwide, latest positions (needs an AISHub account)", "AISHub", "AISHub terms, non-commercial"),
     "ports.json": ("ports", "World chokepoint transits (daily) and the busiest ports", "IMF PortWatch", "IMF PortWatch, free with credit"),
+    "cameras.json": ("cameras", "Public street and road cameras: positions and picture links", "NYC DOT, TfL, Caltrans, Fintraffic, LTA", "each publisher's open terms"),
     "patents.json": ("patents", "Recent US patents on watched topics", "USPTO Open Data Portal", "USPTO, public domain"),
     "news.json": ("news", "News pulse, last 24 hours", "GDELT Project", "GDELT, open with credit; headlines link to publishers"),
 }

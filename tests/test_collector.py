@@ -72,6 +72,31 @@ def answers(url, **kw):
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.47, 65.01]},
              "properties": {"id": 902, "time": "2026-12-04T11:40:00Z", "tasks": [], "direction": None, "domain": "autori-oulu"}},
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": []}, "properties": {"id": 903}}]}).encode())
+    if "weathercam/v1/stations" in url:
+        assert kw["headers"]["Accept-Encoding"] == "gzip"
+        return gzip.compress(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "id": "C01503", "geometry": {"type": "Point", "coordinates": [23.99616, 60.05374, 0]},
+             "properties": {"id": "C01503", "name": "kt51_Inkoo", "collectionStatus": "GATHERING", "presets": [{"id": "C0150301", "inCollection": True}, {"id": "C0150302", "inCollection": True}]}},
+            {"type": "Feature", "id": "C09999", "geometry": {"type": "Point", "coordinates": [25.0, 61.0, 0]},
+             "properties": {"id": "C09999", "name": "vt4_Oulu", "collectionStatus": "REMOVED_TEMPORARILY", "presets": [{"id": "C0999901"}]}}]}).encode())
+    if "webcams.nyctmc.org/api/cameras" in url:
+        return json.dumps([{"id": "4f8c", "name": "Central Park West @ 65 St", "latitude": 40.771797, "longitude": -73.979217, "area": "Manhattan", "isOnline": "true",
+                            "imageUrl": "https://webcams.nyctmc.org/api/cameras/4f8c/image"},
+                           {"id": "dead", "name": "Offline", "latitude": 40.7, "longitude": -73.9, "area": "Queens", "isOnline": "false", "imageUrl": ""}]).encode()
+    if "api.tfl.gov.uk/Place/Type/JamCam" in url:
+        props = [{"key": "available", "value": "true"}, {"key": "imageUrl", "value": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.jpg"},
+                 {"key": "videoUrl", "value": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.mp4"}, {"key": "view", "value": "West"}]
+        return json.dumps([{"id": "JamCams_00002.00865", "commonName": "A406 Billet Upass E", "lat": 51.60067, "lon": -0.01594, "additionalProperties": props}]).encode()
+    if "cwwp2.dot.ca.gov/data/d7/" in url:
+        c = {"index": "1", "inService": "true", "location": {"district": "7", "locationName": "I-110 : (196) Avenue 26 Off Ramp", "nearbyPlace": "Cypress Park", "longitude": "-118.2215", "latitude": "34.0837"},
+             "imageData": {"streamingVideoURL": "https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8",
+                           "static": {"currentImageURL": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i110196avenue26offramp/i110196avenue26offramp.jpg"}}}
+        return json.dumps({"data": [{"cctv": c}, {"cctv": dict(c, index="2", inService="false")}]}).encode()
+    if "cwwp2.dot.ca.gov" in url:
+        raise OSError("district file missing")
+    if "api.data.gov.sg/v1/transport/traffic-images" in url:
+        return json.dumps({"items": [{"timestamp": "2026-12-04T20:00:00+08:00", "cameras": [{"camera_id": "2701", "image": "https://images.data.gov.sg/api/traffic-images/2026/12/x.jpg",
+                                                                                                "location": {"latitude": 1.447, "longitude": 103.7716}}]}]}).encode()
     if "AVL_Direct_View" in url:
         assert "f=geojson" in url and "outSR=4326" in url
         return json.dumps({"type": "FeatureCollection", "features": [
@@ -181,6 +206,23 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(len(first[7]), 12)                          # the trail is thinned
         self.assertEqual(tr["trucks"][1][5:], [["OTHER"], "autori-oulu", []])
         self.assertEqual(tr["domains"], {"state-roads": 1, "autori-oulu": 1})
+        cam = self.load("cameras.json")
+        self.assertEqual(cam["counts"], {"nyc": 1, "tfl": 1, "caltrans": 1, "digitraffic": 1, "lta": 1})   # offline and removed ones dropped
+        self.assertEqual(cam["errors"], {})
+        src = [s[0] for s in cam["sources"]]
+        by = {src[c[5]]: c for c in cam["cameras"]}
+        self.assertEqual(by["nyc"], ["4f8c", -73.97922, 40.7718, "Central Park West @ 65 St", "Manhattan", 0, "4f8c/image", ""])
+        self.assertEqual(by["tfl"][6:], ["00002.00865.jpg", "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.mp4"])
+        self.assertEqual(by["tfl"][4], "London · looking West")
+        self.assertEqual(by["caltrans"][0], "D7-1")
+        self.assertEqual(by["caltrans"][6], "d7/cctv/image/i110196avenue26offramp/i110196avenue26offramp.jpg")
+        self.assertTrue(by["caltrans"][7].endswith(".m3u8"))
+        self.assertEqual(by["digitraffic"][3], "Road 51, Inkoo")
+        self.assertEqual(by["digitraffic"][6], ["C0150301.jpg", "C0150302.jpg"])
+        self.assertEqual(by["lta"][6], "")                                # Singapore's links expire: the page fetches a fresh one
+        for c in cam["cameras"]:                                          # every picture is on its publisher's https host
+            for im in ([c[6]] if isinstance(c[6], str) else c[6]):
+                self.assertTrue((cam["sources"][c[5]][4] + im).startswith("https://"))
         no = self.load("vessels-no.json")["vessels"]
         self.assertEqual([v[0] for v in no], [338087471, 477553000])
         self.assertEqual(no[1][1:3], [-122.34583, 47.58283])
@@ -212,7 +254,7 @@ class CollectorTest(unittest.TestCase):
         idx = self.load("api/v1/index.json")
         self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
         self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
-        self.assertEqual(len(idx["feeds"]), 18)
+        self.assertEqual(len(idx["feeds"]), 19)
         self.assertTrue(all(f["url"].startswith("https://logankenney.github.io/OsNit/data/") and f["bytes"] > 0 for f in idx["feeds"]))
         ev = self.load("api/v1/events.json")
         self.assertEqual(ev["count"], len(ev["events"]))
@@ -233,7 +275,7 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(all(len(e["time"]) == 20 and e["time"].endswith("Z") for e in ev["events"]), [e["time"] for e in ev["events"]])
         br = self.load("api/v1/brief.json")
         self.assertEqual(sum(br["counts"].values()), ev["count"])
-        self.assertEqual(br["feeds"], {"ok": 18, "stale": 0, "total": 18})
+        self.assertEqual(br["feeds"], {"ok": 19, "stale": 0, "total": 19})
         self.assertEqual(br["lines"][0]["id"], first["id"])
 
     def test_kp_reads_the_old_header_row_shape_too(self):
@@ -270,6 +312,18 @@ class CollectorTest(unittest.TestCase):
             c.json("https://api.gdeltproject.org/api/v2/doc/doc?x")
         with self.assertRaises(TimeoutError):   # the real getter makes no request once the deadline has passed
             http_get("https://example.invalid/", deadline=_t.time() - 5)
+
+    def test_cameras_keep_the_other_publishers_when_one_is_down(self):
+        def tfl_down(url, **kw):
+            if "api.tfl.gov.uk" in url:
+                raise OSError("tfl down")
+            return answers(url, **kw)
+        rep = collector.run(["cameras"], self.out, ctx(get=tfl_down), build_api=False)
+        self.assertTrue(rep["agents"][0]["ok"])
+        cam = self.load("cameras.json")
+        self.assertEqual(cam["counts"]["tfl"], 0)
+        self.assertIn("tfl down", cam["errors"]["tfl"])
+        self.assertEqual(len(cam["cameras"]), 4)
 
     def test_patents_without_a_key_says_so(self):
         rep = collector.run(["patents"], self.out, ctx())
