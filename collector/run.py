@@ -28,8 +28,8 @@ sys.path.insert(0, str(HERE))
 import api  # noqa: E402
 from common import Ctx, Unavailable, iso  # noqa: E402
 
-AGENTS = ["tle", "satcat", "last30", "launches", "neo", "aircraft", "quakes", "kp", "solarwind", "vessels", "vessels_no", "trucks", "trucks_us", "cameras", "patents", "news"]
-BUDGET = {"tle": 150, "satcat": 200, "last30": 100, "aircraft": 200, "patents": 150, "news": 240, "vessels_no": 150, "cameras": 150}   # seconds; others DEFAULT
+AGENTS = ["tle", "satcat", "last30", "launches", "neo", "aircraft", "quakes", "kp", "solarwind", "vessels", "vessels_no", "vessels_world", "ports", "trucks", "trucks_us", "cameras", "patents", "news"]
+BUDGET = {"tle": 150, "satcat": 200, "last30": 100, "aircraft": 200, "patents": 150, "news": 240, "vessels_no": 150, "ports": 120, "vessels_world": 120, "cameras": 150}   # seconds; others DEFAULT
 DEFAULT_BUDGET = 90
 RUN_BUDGET = 13 * 60   # the workflow allows 20 minutes; the collector stops starting agents well before that
 PREVIOUS = "https://logankenney.github.io/OsNit/data/"   # the last published snapshots (public, same files)

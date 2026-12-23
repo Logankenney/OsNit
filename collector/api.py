@@ -16,10 +16,10 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-VERSION = "1.1"
+VERSION = "1.2"
 BASE = "https://logankenney.github.io/OsNit/"
 LEVELS = ("hi", "md", "lo")   # priority, watch, routine: the same three the site's brief uses
-KINDS = ("earthquake", "geomagnetic", "solar_wind", "aircraft_emergency", "launch", "near_earth_object", "orbit", "patent", "news", "collector")
+KINDS = ("earthquake", "geomagnetic", "solar_wind", "aircraft_emergency", "launch", "near_earth_object", "orbit", "patent", "news", "shipping", "collector")
 
 # file -> (feed id, title, publisher, licence)
 FEEDS = {
@@ -37,6 +37,8 @@ FEEDS = {
     "trucks.json": ("trucks", "Road maintenance trucks, Finland, latest positions", "Fintraffic Digitraffic", "CC BY 4.0"),
     "vessels-no.json": ("vessels_no", "Ships in Norwegian waters, snapshot", "Kystverket open AIS", "NLOD"),
     "trucks-us.json": ("trucks_us", "Iowa DOT snowploughs, latest positions", "Iowa DOT AVL", "CC BY 4.0"),
+    "vessels-world.json": ("vessels_world", "Ships worldwide, latest positions (needs an AISHub account)", "AISHub", "AISHub terms, non-commercial"),
+    "ports.json": ("ports", "World chokepoint transits (daily) and the busiest ports", "IMF PortWatch", "IMF PortWatch, free with credit"),
     "cameras.json": ("cameras", "Public street and road cameras: positions and picture links", "NYC DOT, TfL, Caltrans, Fintraffic, LTA", "each publisher's open terms"),
     "patents.json": ("patents", "Recent US patents on watched topics", "USPTO Open Data Portal", "USPTO, public domain"),
     "news.json": ("news", "News pulse, last 24 hours", "GDELT Project", "GDELT, open with credit; headlines link to publishers"),
@@ -145,6 +147,16 @@ def events(out: Path, report: dict, now: datetime) -> list[dict]:
             s = str(a.get("seen") or "")
             when = f"{s[0:4]}-{s[4:6]}-{s[6:8]}T{s[9:11]}:{s[11:13]}:{s[13:15]}Z" if len(s) >= 15 else t_now
             e.append(ev("news", "lo", when, a.get("title", ""), f"{t.get('label')}. Reported by {a.get('domain')}; a lead, not a verified fact.", source="GDELT", feed="news", url=a.get("url", "")))
+    d = load(out, "ports.json")
+    for c in (d or {}).get("chokepoints", []):
+        ch = c.get("change_pct")
+        if ch is None or abs(ch) < 15 or (c.get("prev28") or 0) < 5:   # small chokepoints swing a lot on a few ships
+            continue
+        lvl = "md" if ch <= -30 else "lo"
+        e.append(ev("shipping", lvl, (c.get("latest") or t_now[:10]) + "T00:00:00Z",
+                    f"{c['name']}: transits {'down' if ch < 0 else 'up'} {abs(ch):.0f}% ({c['avg7']:.0f} a day, last 7 days)",
+                    f"Against {c['prev28']:.0f} a day in the 28 days before. IMF PortWatch estimate from satellite AIS; it runs a few days behind.",
+                    c.get("lat"), c.get("lon"), "IMF PortWatch", "ports", "https://portwatch.imf.org/", key=str(c.get("id"))))
     for a in report.get("agents", []):
         if not a.get("ok") and a.get("status") != "needs_key":
             e.append(ev("collector", "lo", t_now, f"OsNit feed '{a['agent']}' is {a.get('status') or 'unavailable'}", a.get("error", ""), source="OsNit collector", feed=a["agent"], key=a["agent"]))
