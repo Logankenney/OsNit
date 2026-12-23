@@ -39,6 +39,7 @@
     if (E && E.quakes.length) { var q = E.quakes.map(function (q) { return [OS.gc(pt.lat, pt.lon, q.lat, q.lon), q]; }).sort(function (a, b) { return a[0] - b[0]; })[0]; if (q) near.push('Nearest M2.5+ quake this week: M' + q[1].mag.toFixed(1) + ' ' + OS.esc(q[1].place) + ', ' + OS.num(q[0]) + ' km away, ' + OS.ago(q[1].t) + '.'); }
     if (SH && SH.list.length) { var s = SH.list.map(function (s) { return [OS.gc(pt.lat, pt.lon, s.lat, s.lon), s]; }).sort(function (a, b) { return a[0] - b[0]; })[0]; if (s && s[0] < 500) near.push('Nearest AIS vessel: ' + OS.esc(s[1].name || s[1].mmsi) + ', ' + OS.num(s[0], 1) + ' km away.'); }
     var A = OS.state.air; if (A && A.list.length) { var n100 = A.list.filter(function (a) { return !a.ground && OS.gc(pt.lat, pt.lon, a.lat, a.lon) < 150; }).length; near.push(n100 + ' aircraft within 150 km in the ' + OS.utc(A.time) + ' snapshot.'); }
+    var CM = OS.state.cams; if (CM && CM.list.length) { var nc = CM.nearest(pt.lat, pt.lon, 1, 50)[0]; if (nc) near.push('Nearest public street camera: <a href="#" onclick="OS.state.cams.showAt(' + nc[1].i + ');return false">' + OS.esc(nc[1].name) + '</a>, ' + OS.num(nc[0], 1) + ' km away.'); }
     var nb = document.getElementById('ptNear'); if (nb) nb.innerHTML = near.join('<br>');
   });
 

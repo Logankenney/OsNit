@@ -30,6 +30,7 @@
     if (S.n) f.push(['lo', OS.num(S.n) + ' active satellites tracked; ' + OS.num(S.cls.filter(function (c) { return S.CLASSES[c][0] === 'starlink'; }).length) + ' are Starlink.', 'celestrak']);
     if (SH.list && SH.list.length) f.push(['lo', OS.num(SH.list.length) + ' vessels reporting on the Finnish coastal AIS network, ' + OS.num(SH.list.filter(function (s) { return s.sog > .5; }).length) + ' under way.', 'ais', [24, 60.5, 6]]);
     if (TR.list && TR.list.length) f.push(['lo', OS.num(TR.list.length) + ' road maintenance trucks at work in Finland, ' + OS.num(TR.list.filter(function (s) { return s.gi <= 1; }).length) + ' ploughing, salting or sanding.', 'roadtrucks', [25.5, 63.5, 5]]);
+    var CM = st.cams || {}; if (CM.list && CM.list.length) f.push(['lo', OS.num(CM.list.length) + ' public street and road cameras on the map (New York, London, California, Finland, Singapore); open one for its live picture.', 'cctv']);
     var rank = { hi: 0, md: 1, lo: 2 }; return f.sort(function (a, b) { return rank[a[0]] - rank[b[0]]; });
   };
   B.snapshot = function () { var s = OS.state; return { t: Date.now(), sats: s.sat && s.sat.n, ships: s.ships && s.ships.list.length, trucks: s.trucks && s.trucks.list.length, quakes: s.earth && s.earth.quakes.length, events: s.earth && s.earth.events.length, launches: s.launch && s.launch.up.length }; };

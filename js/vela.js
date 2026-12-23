@@ -54,6 +54,11 @@
       var n = u[0]; act('present', 2.5, true);
       return ['Next: ' + n.name + ' by ' + n.provider + ' from ' + n.pad + ', NET ' + OS.utc(n.net) + ' (' + OS.dur(Date.parse(n.net) - Date.now()) + '). ' + (u.length - 1) + ' more on the manifest.', 'Launch Library 2'];
     }],
+    [/camera|cctv|webcam|jamcam|street ?cam/, function () {
+      var C = OS.state.cams || {}, L = C.list || []; if (!L.length) return ['The street camera list has not loaded yet.', ''];
+      var near = C.nearest(OS.view.lat, OS.view.lon, 1, 400)[0];
+      return [OS.num(L.length) + ' public street and road cameras are on the map: ' + (C.sources || []).filter(function (s) { return C.counts[s[0]]; }).map(function (s) { return s[1] + ' ' + OS.num(C.counts[s[0]]); }).join(', ') + '. ' + (near ? 'Nearest the middle of the map: ' + near[1].name + ', ' + OS.num(near[0], 1) + ' km. ' : '') + 'Tap a pink mark for its live picture, or open the Cameras tab.', 'NYC DOT, TfL, Caltrans, Fintraffic, LTA'];
+    }],
     [/truck|lorry|plough|plow|gritter|salting|road/, function () {
       var T = OS.state.trucks || {}, L = T.list || []; if (!L.length) return ['The road maintenance truck feed has not reported yet.', ''];
       var w = L.filter(function (s) { return s.gi <= 1; }).length, f = L.filter(function (s) { return s.t && Date.now() - s.t < 15 * 60000; }).length;
@@ -86,13 +91,13 @@
       if (i >= 0) { S.select(i); return ['Found ' + S.names[i] + ' (NORAD ' + S.norad[i] + '); it is selected on the globe with its ground track.', 'CelesTrak']; }
       return [OS.num(S.n) + ' active satellites tracked: ' + named + '.', 'CelesTrak'];
     }],
-    [/who are you|what are you|help|hello|hi\b/, function () { act('wave', 2.4); return ['I am Vela, an AI agent, OsNit\'s watch officer. I read only the public feeds on this page and tell you which one each answer comes from. Ask me what is overhead, about the ISS, quakes, space weather, launches, ships, trucks, aircraft, asteroids, or for the brief.', '']; }]
+    [/who are you|what are you|help|hello|hi\b/, function () { act('wave', 2.4); return ['I am Vela, an AI agent, OsNit\'s watch officer. I read only the public feeds on this page and tell you which one each answer comes from. Ask me what is overhead, about the ISS, quakes, space weather, launches, ships, trucks, street cameras, aircraft, asteroids, or for the brief.', '']; }]
   ];
   function answer(q) {
     var s = q.toLowerCase();
     for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][0].test(s)) return Promise.resolve(INTENTS[i][1](s));
     var hit = OS.state.sat && OS.state.sat.find(q); if (hit >= 0) { OS.state.sat.select(hit); return Promise.resolve(['Found ' + OS.state.sat.names[hit] + '; it is on the globe now.', 'CelesTrak']); }
-    return Promise.resolve(['I do not have that on this page. I can answer about satellites, the ISS, ships, road trucks, aircraft, quakes, natural events, space weather, launches, asteroids, patents and the news pulse.', '']);
+    return Promise.resolve(['I do not have that on this page. I can answer about satellites, the ISS, ships, road trucks, street cameras, aircraft, quakes, natural events, space weather, launches, asteroids, patents and the news pulse.', '']);
   }
   OS.on('boot', function () {
     var tog = document.getElementById('velaToggle'), panel = document.getElementById('velaPanel'), pause = document.getElementById('velaPause');

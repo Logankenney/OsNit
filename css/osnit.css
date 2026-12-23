@@ -166,3 +166,9 @@ figure.eye figcaption { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 .tog select { margin-left: auto; font-size: 12px; }
 @media (max-width: 760px) { .mapStyle { bottom: 30px; right: 8px; } .mapCredit { right: 8px; bottom: 6px; max-width: 80%; } }
 .hud.bl { right: 140px; }
+/* street cameras */
+figure.eye.cam { margin: 8px 0 6px; } figure.eye.cam img { aspect-ratio: 16 / 10; object-fit: contain; }
+figure.eye.cam figcaption { display: flex; justify-content: space-between; gap: 8px; font: 11px var(--mono); color: var(--dim); margin-top: 4px; }
+.camAge.ok { color: #7dff9a; } .camAge.bad { color: #ff7b6b; }
+.camVideo video { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line2); background: #05040d; margin: 4px 0 6px; }
+.camList img.camThumb { display: block; width: 100%; max-width: 260px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; margin-top: 5px; background: #05040d; border: 1px solid var(--line2); }
