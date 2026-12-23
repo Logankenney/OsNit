@@ -33,6 +33,21 @@ names the source of every answer.
 Click anywhere on the globe for point intelligence (sun, weather, satellites overhead, the next ISS pass, nearest quake,
 vessel and aircraft), or press **What is over me?**
 
+## On your phone, and shared
+
+- **Install it.** OsNit is an installable web app: on a phone use *Add to Home Screen*, on a desktop the install icon in
+  the address bar. It opens in its own window, and with no network it opens with the last data your device saw.
+- **Share what you see.** The address bar always holds the view (`#ll=lat,lon,zoom&tab=..&sat=NORAD&pt=lat,lon`).
+  Press **Share** (or `S`) and the link opens the same place, tab, satellite and point on any device.
+- **Search places too.** Type a town, port or country (or `place: Paris`) as well as a satellite, NORAD id, ship, MMSI,
+  flight or `lat,lon`. Places come from Open-Meteo's free geocoder.
+- **Priority alerts.** Press **Alerts** and every new PRIORITY line of the brief (M6+ quakes, tsunami flags, geomagnetic
+  storms, X flares, extreme warnings) raises a notice, and a system notification when the tab is in the background.
+  Checked in your browser only.
+- **Keyboard.** Press `?` for the shortcuts: `/` search, `[` `]` tabs, `+` `-` zoom, `R` rotate, `M` map style,
+  `L` what is over me, `V` Vela.
+- **Phones and tablets** get a Layers drawer, one sideways-scrolling row of tabs that stays in reach, and a bigger globe.
+
 ## How it works
 
 A static site (no build step, no framework, no tracking) plus **collector agents** (`collector/agents/*.py`, Python

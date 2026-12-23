@@ -28,10 +28,19 @@ jobs:
           python3 - <<'PY'
           import re, pathlib, sys
           html = pathlib.Path("index.html").read_text()
-          refs = re.findall(r'(?:src|href)="([^"#:?]+\.(?:js|css|svg))"', html)
+          refs = re.findall(r'(?:src|href)="([^"#:?]+\.(?:js|css|svg|png|webmanifest))"', html)
           missing = [r for r in refs if not pathlib.Path(r).exists()]
           print("\n".join(missing) or f"{len(refs)} references OK"); sys.exit(1 if missing else 0)
           PY
+      - name: The install manifest parses and its icons exist
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          m = json.loads(pathlib.Path("manifest.webmanifest").read_text())
+          missing = [i["src"] for i in m["icons"] if not pathlib.Path(i["src"]).exists()]
+          print("\n".join(missing) or f"{len(m['icons'])} icons OK"); sys.exit(1 if missing else 0)
+          PY
+          node --check sw.js
       - name: No secrets committed
         run: |
           if grep -RInE '(api[_-]?key|secret|token)["'\'' ]*[:=]["'\'' ]*[A-Za-z0-9_\-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY' \

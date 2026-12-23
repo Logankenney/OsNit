@@ -19,6 +19,7 @@ the collector agents in GitHub Actions about every hour and served from `data/`.
 | Launches | The Space Devs, Launch Library 2 | collector (`launches`), live fallback | Free tier, 15 calls an hour; credit The Space Devs |
 | Asteroids | NASA NeoWs | collector (`neo`), live fallback | US public domain; NASA API terms |
 | Weather on click | Open-Meteo | live | CC BY 4.0 |
+| Place search | Open-Meteo geocoding (GeoNames) | live, only when you search a place | CC BY 4.0 |
 | Patents | USPTO Open Data Portal | collector (`patents`), needs `USPTO_ODP_API_KEY` | US public data; USPTO API terms |
 | News pulse | The GDELT Project, DOC 2.0 API | collector (`news`) | Free and open with credit; one call every five seconds |
 | Map | Natural Earth via world-atlas | bundled | Public domain / ISC |

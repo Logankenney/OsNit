@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-index.html ── css/osnit.css
+index.html ── css/osnit.css, css/shell.css
   js/vendor/      d3-geo, d3-array, topojson-client, satellite.js (served from this repository)
   js/core.js      OS namespace: events, fetch with timeout, feeds and their pills, layers, tabs, ticker, helpers
   js/globe.js     orthographic globe on a canvas: land, borders, night, layers by z, drag/zoom/click, picking
@@ -11,6 +11,8 @@ index.html ── css/osnit.css
   js/brief.js     the rule-based brief and the Sources tab
   js/vela.js      Vela's Q&A and animation (drawing: mee/vela.js)
   js/app.js       boot, clock, search, "What is over me?", point intelligence
+  js/shell.js     share links (view in the URL hash), place search, priority alerts, shortcuts, phone Layers drawer
+  sw.js           service worker: network first, this site's own files kept for offline (manifest.webmanifest, icons/)
 collector/        run.py + agents/*.py (stdlib) -> data/*.json, data/tle-active.txt, data/status.json
 tests/            offline collector tests
 .github/workflows pages.yml (collect + deploy, about hourly), checks.yml, mee-check.yml
