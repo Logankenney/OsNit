@@ -36,7 +36,8 @@ PatentsView, SWPC solar wind, JPL CAD, GDACS, NASA FIRMS. The collector reads th
 There is no open, worldwide feed of commercial freight truck positions: fleet telematics (Samsara, Geotab, Trimble and the
 like) are private to each carrier. The open truck fleet OsNit tracks is Finland's road maintenance fleet, whose contractors
 must publish their GPS routes through Digitraffic. Truck counts from road sensors (heavy-vehicle classes at TMS stations)
-would be a possible later addition.
+would be a possible later addition. Iowa DOT's snowploughs were added on 2026-12-21; other US state DOTs publish plough
+positions the same way and can be added one by one.
 
 ## Close-up map tiles (read by your browser when you zoom in)
 
@@ -53,3 +54,16 @@ All three come from Esri's public ArcGIS Online tile servers (server.arcgisonlin
 |---|---|---|---|
 | Ships, Norwegian waters | Kystverket (Norwegian Coastal Administration) open AIS, TCP 153.44.253.27:5631 | collector listens about 110 s each run (agent `vessels_no`) | NLOD; fishing boats under 15 m and leisure craft under 45 m left out |
 | Snowploughs, Iowa (USA) | Iowa DOT AVL feature service (ArcGIS Online) | read live by the page every 2 minutes; agent `trucks_us` keeps a fallback | CC BY 4.0 |
+
+## Worldwide shipping (added 2026-12-21)
+
+| Feed | Provider | How | Terms |
+|---|---|---|---|
+| Chokepoint transits (daily, about 28 chokepoints) and the busiest ports (about 1,500) | IMF PortWatch public ArcGIS services (`Daily_Chokepoints_Data`, `PortWatch_chokepoints_database`, `PortWatch_ports_database`) | collector (agent `ports`), Shipping tab and two map layers; no key | IMF PortWatch, free with credit. Built from satellite AIS; daily rows are published about weekly and run a few days behind |
+| Ships worldwide, latest positions | AISHub data-sharing network (`data.aishub.net/ws.php`) | collector (agent `vessels_world`), **off until the Actions secret `AISHUB_USERNAME` is set** | AISHub terms. Free to members, and membership means feeding AISHub one AIS receiving station |
+
+Why there is no free, keyless live feed of every ship: mid-ocean positions come only from satellite AIS receivers, which
+are commercial (Spire, exactEarth/Kpler, ORBCOMM, MarineTraffic, VesselFinder). Open live AIS is published by a few coastal
+administrations (Finland and Norway, both used here). aisstream.io, the free worldwide websocket, stops on 31 December
+2026 and no longer issues keys, so OsNit does not build on it. Global Fishing Watch (free key, non-commercial) covers
+fishing and carrier vessels days behind and is a possible later addition.

@@ -28,7 +28,7 @@ Base: `https://logankenney.github.io/OsNit/`
 | Field | Meaning |
 |---|---|
 | `id` | 16 hex characters, stable across runs for the same thing |
-| `kind` | `earthquake`, `geomagnetic`, `solar_wind`, `aircraft_emergency`, `launch`, `near_earth_object`, `orbit`, `patent`, `news`, `collector` |
+| `kind` | `earthquake`, `geomagnetic`, `solar_wind`, `aircraft_emergency`, `launch`, `near_earth_object`, `orbit`, `patent`, `news`, `shipping`, `collector` |
 | `level` | `hi` (priority), `md` (watch), `lo` (routine) |
 | `time` | When it happened, or will (launches and close approaches are in the future) |
 | `title`, `detail` | Plain text |
@@ -47,6 +47,7 @@ Base: `https://logankenney.github.io/OsNit/`
 | `aircraft_emergency` | | squawk 7500, 7600 or 7700 in the snapshot | |
 | `launch` (within 72 h) | | within 24 h | later |
 | `near_earth_object` | | inside 1 lunar distance | inside 5, or classed potentially hazardous |
+| `shipping` (IMF PortWatch chokepoint, at least 5 transits a day) | | transits down 30% or more (last 7 days against the 28 before) | down or up 15% or more |
 | `orbit`, `patent`, `news` | | | always |
 | `collector` | | | a feed that is stale or unavailable this run |
 
