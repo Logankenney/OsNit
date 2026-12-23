@@ -122,6 +122,15 @@ def answers(url, **kw):
                                                         "vessel_count_container": 9000, "vessel_count_tanker": 8000, "vessel_count_dry_bulk": 2000}},
                                         {"attributes": {"portid": "port2", "portname": "Singapore", "ISO3": "SGP", "lat": 1.26, "lon": 103.84, "vessel_count_total": 90000}},
                                         {"attributes": {"portid": "port3", "portname": "Nowhere", "lat": None, "lon": None}}]}).encode()
+    if "id.barentswatch.no/connect/token" in url:
+        form = urllib.parse.parse_qs(kw["data"].decode())
+        assert form == {"grant_type": ["client_credentials"], "client_id": ["me@example.org:osnit"], "client_secret": ["bw-secret"], "scope": ["ais"]}, form
+        return json.dumps({"access_token": "tok123", "expires_in": 3600, "token_type": "Bearer"}).encode()
+    if "live.ais.barentswatch.no/v1/latest/combined" in url:
+        assert kw["headers"]["Authorization"] == "Bearer tok123" and "modelType=Full" in url
+        return json.dumps([{"mmsi": 257000001, "latitude": 60.39, "longitude": 5.32, "speedOverGround": 11.3, "courseOverGround": 182.5, "trueHeading": 180,
+                            "navigationalStatus": 0, "name": "NORDLYS ", "shipType": 60, "destination": "BERGEN", "callSign": "LHAB", "imoNumber": 9000002, "draught": 5.8},
+                           {"mmsi": 257000002, "latitude": None, "longitude": 5.0}]).encode()
     if "data.aishub.net" in url:
         assert "username=test-user" in url
         return json.dumps([{"ERROR": False, "FORMAT": "HUMAN", "RECORDS": 2},
@@ -176,7 +185,7 @@ class CollectorTest(unittest.TestCase):
         return json.loads((self.out / name).read_text())
 
     def test_every_agent_writes_what_the_site_reads(self):
-        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
+        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user", "BARENTSWATCH_CLIENT_ID": "me@example.org:osnit", "BARENTSWATCH_CLIENT_SECRET": "bw-secret"}))
         bad = [a for a in rep["agents"] if not a["ok"]]
         self.assertEqual(bad, [])
         self.assertIn("1 25544U", (self.out / "tle-active.txt").read_text())
@@ -223,13 +232,9 @@ class CollectorTest(unittest.TestCase):
         for c in cam["cameras"]:                                          # every picture is on its publisher's https host
             for im in ([c[6]] if isinstance(c[6], str) else c[6]):
                 self.assertTrue((cam["sources"][c[5]][4] + im).startswith("https://"))
-        no = self.load("vessels-no.json")["vessels"]
-        self.assertEqual([v[0] for v in no], [338087471, 477553000])
-        self.assertEqual(no[1][1:3], [-122.34583, 47.58283])
-        self.assertEqual(no[1][3:7], [0.0, 51.0, 181, 5])
-        self.assertEqual(no[0][3:5], [0.1, 79.6])   # class B, from behind the tag block
-        # the voyage report is for a ship that sent no position, so it adds no row
-        self.assertNotIn(351759000, [v[0] for v in no])
+        no = self.load("vessels-no.json")
+        self.assertIn("BarentsWatch", no["source"])
+        self.assertEqual(no["vessels"], [[257000001, 5.32, 60.39, 11.3, 182.5, 180, 0, "NORDLYS", 60, "BERGEN", "LHAB", 9000002, 58]])
         us = self.load("trucks-us.json")["trucks"]
         self.assertEqual(len(us), 1)
         self.assertEqual(us[0][:7], ["A32541", -93.61, 41.59, 271, 1764849600000, ["PLOUGHING_AND_SLUSH_REMOVAL", "SALTING"], "iowa-dot"])
@@ -250,7 +255,7 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual([a["agent"] for a in st["agents"]], collector.AGENTS)
 
     def test_the_integration_api_is_built_from_the_snapshots(self):
-        collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
+        collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user", "BARENTSWATCH_CLIENT_ID": "me@example.org:osnit", "BARENTSWATCH_CLIENT_SECRET": "bw-secret"}))
         idx = self.load("api/v1/index.json")
         self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
         self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
@@ -330,6 +335,28 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(rep["agents"][0]["status"], "needs_key")
         self.assertEqual(self.load("patents.json")["status"], "needs_key")
 
+    def test_norway_by_the_kystverket_stream_when_asked(self):
+        collector.run(["vessels_no"], self.out, ctx({"KYSTVERKET_TCP": "1"}), build_api=False)
+        no = self.load("vessels-no.json")["vessels"]
+        self.assertEqual([v[0] for v in no], [338087471, 477553000])
+        self.assertEqual(no[1][1:3], [-122.34583, 47.58283])
+        self.assertEqual(no[1][3:7], [0.0, 51.0, 181, 5])
+        self.assertEqual(no[0][3:5], [0.1, 79.6])   # class B, from behind the tag block
+        # the voyage report is for a ship that sent no position, so it adds no row
+        self.assertNotIn(351759000, [v[0] for v in no])
+
+    def test_norway_without_a_client_says_so_and_never_logs_the_secret(self):
+        rep = collector.run(["vessels_no"], self.out, ctx(), build_api=False)
+        self.assertEqual(rep["agents"][0]["status"], "needs_key")
+        self.assertIn("BARENTSWATCH_CLIENT_SECRET", self.load("vessels-no.json")["note"])
+        def refused(url, **kw):
+            if "barentswatch" in url:
+                raise OSError("refused " + url + str(kw.get("data")))
+            return answers(url, **kw)
+        rep = collector.run(["vessels_no"], self.out, ctx({"BARENTSWATCH_CLIENT_ID": "id", "BARENTSWATCH_CLIENT_SECRET": "very-secret"}, get=refused), build_api=False)
+        self.assertEqual(rep["agents"][0]["status"], "unavailable")
+        self.assertNotIn("very-secret", json.dumps(rep) + (self.out / "vessels-no.json").read_text())
+
     def test_worldwide_ships_without_an_account_says_so_and_never_logs_the_user_name(self):
         rep = collector.run(["vessels_world"], self.out, ctx())
         self.assertEqual(rep["agents"][0]["status"], "needs_key")
@@ -367,7 +394,7 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(rows["ffffff"][6])
 
     def test_no_secret_is_written(self):
-        collector.run(["patents"], self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
+        collector.run(["patents"], self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user", "BARENTSWATCH_CLIENT_ID": "me@example.org:osnit", "BARENTSWATCH_CLIENT_SECRET": "bw-secret"}))
         for p in (q for q in self.out.rglob("*") if q.is_file()):
             self.assertNotIn("test-key", p.read_text())
 

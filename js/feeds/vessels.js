@@ -1,6 +1,6 @@
 /* OsNit vessels: live AIS positions and voyage data from Fintraffic's open Digitraffic marine API (the Finnish coastal
    AIS network: the Baltic and the Gulf of Finland and Bothnia). Refreshed every minute. Agent: OsNit Maritime Analyst
-   (Jarvis role res_os_maritime). Norwegian waters come from Kystverket's open AIS (collector snapshot), and the whole world
+   (Jarvis role res_os_maritime). Norwegian waters come from Kystverket's AIS through the BarentsWatch API (collector snapshot, needs a free client), and the whole world
    from AISHub (collector agent vessels_world) once an AISHub account is stored as the AISHUB_USERNAME secret. */
 (function (OS) {
   'use strict';
@@ -46,12 +46,12 @@
   function loadNorway() {
     OS.feedStatus('aisno', 'load');
     return OS.local('vessels-no.json', { timeout: 30000 }).then(function (d) {
-      if (!d || !d.vessels) throw new Error((d && d.note) || 'snapshot unavailable');
-      var t = Date.parse(d.built);
+      if (!d || !d.vessels) { V.noKey = !!(d && d.status === 'needs_key'); throw new Error(V.noKey ? 'needs a free BarentsWatch AIS client (secrets BARENTSWATCH_CLIENT_ID and BARENTSWATCH_CLIENT_SECRET)' : ((d && d.note) || 'snapshot unavailable')); }
+      var t = Date.parse(d.built); V.noKey = false;
       V.no = d.vessels.map(function (r) { return { mmsi: r[0], lon: r[1], lat: r[2], sog: r[3], cog: r[4], hdg: r[5], nav: r[6], name: r[7] || '', st: r[8], dest: r[9] || '', call: r[10] || '', imo: r[11] || '', draught: r[12], t: t, ti: typeOf(r[8]), src: 'no' }; });
       V.noBuilt = t; merge();
       OS.feedStatus('aisno', d.stale ? 'stale' : 'ok', { count: V.no.length, updated: t, from: 'snapshot', note: 'Norwegian waters, snapshot ' + OS.ago(t) });
-    }).catch(function (e) { OS.feedStatus('aisno', 'off', { note: 'no snapshot yet: ' + e.message }); });
+    }).catch(function (e) { OS.feedStatus('aisno', 'off', { note: 'no snapshot yet: ' + e.message }); OS.refreshTab(); });
   }
   // Worldwide: the collector's snapshot of the AISHub network (data/vessels-world.json, agent vessels_world), same row shape.
   function loadWorld() {
@@ -134,7 +134,7 @@
         '<div class="stat"><b>' + OS.num(anch) + '</b><span>at anchor</span></div><div class="stat"><b>' + OS.num(moored) + '</b><span>moored</span></div></div>' +
         '<button data-goto="24,60.5,6">Gulf of Finland</button> <button data-goto="8,63,4">Norwegian coast</button>' +
         '<p class="src">' + OS.num(V.fi.length) + ' live from Fintraffic\'s Digitraffic (CC BY 4.0), updated ' + OS.ago(V.updated) + '; ' + OS.num(V.list.length - V.fi.length) +
-        ' in Norwegian waters from Kystverket\'s open AIS (NLOD)' + (V.noBuilt ? ', snapshot ' + OS.ago(V.noBuilt) : ', snapshot not built yet') + '. Kystverket leaves out fishing boats under 15 m and leisure craft under 45 m.' +
+        ' in Norwegian waters from Kystverket\'s open AIS (NLOD)' + (V.noBuilt ? ', snapshot ' + OS.ago(V.noBuilt) : V.noKey ? ' (off: it needs a free BarentsWatch AIS client stored as the secrets BARENTSWATCH_CLIENT_ID and BARENTSWATCH_CLIENT_SECRET)' : ', snapshot not built yet') + '. Kystverket leaves out fishing boats under 15 m and leisure craft under 45 m.' +
         (nww ? ' ' + OS.num(nww) + ' more worldwide from the AISHub network, snapshot ' + OS.ago(V.wwBuilt) + '.' : '') + '</p>' +
         (nww ? '' : '<p class="note">Why only the Nordic seas? Live positions of every ship come from satellite AIS, which is sold commercially; the free, open live feeds are coastal networks run by Finland and Norway. ' +
           'Worldwide positions turn on with a free AISHub account: AISHub shares its members\' coastal receivers worldwide with anyone who feeds it one receiving station (an AIS receiver and antenna). Store the AISHub user name as the GitHub Actions secret AISHUB_USERNAME and the next collector run adds them. ' +
