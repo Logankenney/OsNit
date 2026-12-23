@@ -65,7 +65,7 @@ All three come from Esri's public ArcGIS Online tile servers (server.arcgisonlin
 
 | Feed | Provider | How | Terms |
 |---|---|---|---|
-| Ships, Norwegian waters | Kystverket (Norwegian Coastal Administration) open AIS, TCP 153.44.253.27:5631 | collector listens about 110 s each run (agent `vessels_no`) | NLOD; fishing boats under 15 m and leisure craft under 45 m left out |
+| Ships, Norwegian waters | Kystverket (Norwegian Coastal Administration) AIS through the BarentsWatch Live AIS API (`live.ais.barentswatch.no/v1/latest/combined`) | collector (agent `vessels_no`), **off until the Actions secrets `BARENTSWATCH_CLIENT_ID` and `BARENTSWATCH_CLIENT_SECRET` hold a free AIS client**. Kystverket's raw TCP stream (153.44.253.27:5631) never answered GitHub Actions; set `KYSTVERKET_TCP=1` to use it from elsewhere | BarentsWatch API terms, Norwegian open data; fishing boats under 15 m and leisure craft under 45 m left out |
 | Snowploughs, Iowa (USA) | Iowa DOT AVL feature service (ArcGIS Online) | read live by the page every 2 minutes; agent `trucks_us` keeps a fallback | CC BY 4.0 |
 
 ## Worldwide shipping (added 2026-12-21)
