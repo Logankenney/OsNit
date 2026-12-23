@@ -17,7 +17,8 @@ names the source of every answer.
 | Brief | PRIORITY, WATCH and ROUTINE findings from every feed, each naming its feed; what changed since your last visit | all |
 | Space | ~13,000 active satellites by class (Starlink, OneWeb, Kuiper, Chinese LEO, stations, navigation, weather, imaging, comms, military, science); orbit regimes, operators, launches per year, launch sites, new objects; ISS | CelesTrak GP and SATCAT, SGP4 (satellite.js) |
 | Telescopes | 42 space telescopes, Sun watchers, weather and Earth-imaging satellites and crewed stations with their latest pictures (Hubble, Webb, SDO, SOHO, DSCOVR, GOES, Himawari, Meteosat, VIIRS, MODIS, Landsat, Sentinel-2) and links to what they are observing now. Every satellite's card also has a live feed: position, height, speed and sunlight each second and the ground under it | NOAA, NASA, ESA, EUMETSAT, JMA |
-| Maritime | ~1,000 vessels on the Finnish coastal AIS network with type, status, speed and destination | Fintraffic Digitraffic |
+| Maritime | Live ships on the Finnish and Norwegian coastal AIS networks with type, status, speed and destination; worldwide once an AISHub account is added | Fintraffic Digitraffic, Kystverket, AISHub |
+| Shipping | Daily transits through about 28 world chokepoints (Suez, Panama, Hormuz, Malacca...) with the change on the month before, and the world's busiest ports | IMF PortWatch |
 | Trucks | Live road maintenance trucks in Finland (snowploughs, salting and sanding trucks, graders, inspection vans) with their task, heading and last route | Fintraffic Digitraffic |
 | Air | An ADS-B snapshot with emergency squawks flagged | The OpenSky Network, else adsb.lol |
 | Earth | M2.5+ earthquakes (7 days), open natural events, US extreme and severe warnings | USGS, NASA EONET, NWS |

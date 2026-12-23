@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -78,6 +79,30 @@ def answers(url, **kw):
              "properties": {"LABEL": "A32541", "HEADING": 271.0, "VELOCITY": 31.0, "LOGDT": 1764849600000, "ACTIVE_MATERIAL": "Salt Brine", "ROUTE_NAME": "I-35 N",
                             "GARAGE_NAME": "Ames", "FRONTPLOWSTATE": 1, "SOLIDRATE": 0, "LIQUIDRATE": 40, "AIRTEMP": 28.0, "ROADTEMP": 30.0}},
             {"type": "Feature", "geometry": None, "properties": {"LABEL": "NOPOS"}}]}).encode()
+    if "Daily_Chokepoints_Data" in url:
+        assert "year >= 2026" in urllib.parse.unquote_plus(url)
+        rows = [{"attributes": {"date": 1700000000000, "portid": "chokepoint1", "n_total": 999}}]   # too old: left out
+        for i in range(40):   # Suez: 60 a day, then 30 a day for the last week; Panama: steady 35
+            t = 1792454400000 + i * 86400000   # 2026-10-20 onwards
+            rows.append({"attributes": {"date": t, "portid": "chokepoint1", "portname": "Suez Canal", "n_total": 30 if i >= 33 else 60, "n_tanker": 10,
+                                        "n_container": 8, "n_dry_bulk": 9, "n_cargo": 20, "capacity": 900000.4}})
+            rows.append({"attributes": {"date": t, "portid": "chokepoint2", "portname": "Panama Canal", "n_total": 35, "n_tanker": 5, "n_container": 12,
+                                        "n_dry_bulk": 8, "n_cargo": 30, "capacity": 1200000}})
+        return json.dumps({"features": rows}).encode()
+    if "PortWatch_chokepoints_database" in url:
+        return json.dumps({"features": [{"attributes": {"portid": "chokepoint1", "portname": "Suez Canal", "lat": 30.6, "lon": 32.3}},
+                                        {"attributes": {"portid": "chokepoint2", "portname": "Panama Canal", "lat": 9.1, "lon": -79.7}}]}).encode()
+    if "PortWatch_ports_database" in url:
+        return json.dumps({"features": [{"attributes": {"portid": "port1", "portname": "Rotterdam", "ISO3": "NLD", "lat": 51.95, "lon": 4.14, "vessel_count_total": 30000,
+                                                        "vessel_count_container": 9000, "vessel_count_tanker": 8000, "vessel_count_dry_bulk": 2000}},
+                                        {"attributes": {"portid": "port2", "portname": "Singapore", "ISO3": "SGP", "lat": 1.26, "lon": 103.84, "vessel_count_total": 90000}},
+                                        {"attributes": {"portid": "port3", "portname": "Nowhere", "lat": None, "lon": None}}]}).encode()
+    if "data.aishub.net" in url:
+        assert "username=test-user" in url
+        return json.dumps([{"ERROR": False, "FORMAT": "HUMAN", "RECORDS": 2},
+                           [{"MMSI": 636019825, "TIME": "2026-12-04 11:59:00 GMT", "LONGITUDE": -79.9, "LATITUDE": 9.3, "COG": 360, "SOG": 12.4, "HEADING": 511,
+                             "NAVSTAT": 0, "IMO": 9811000, "NAME": "EVER TEST ", "CALLSIGN": "D5AB", "TYPE": 71, "DRAUGHT": 14.2, "DEST": "BALBOA"},
+                            {"MMSI": 1, "LONGITUDE": 181, "LATITUDE": 91}]]).encode()
     if "digitraffic" in url:
         assert kw["headers"]["Accept-Encoding"] == "gzip"
         return gzip.compress(json.dumps([{"mmsi": 230000001, "name": "BALTIC STAR", "shipType": 70, "destination": "HELSINKI", "callSign": "OH1", "imo": 9000001, "draught": 70}]).encode())
@@ -126,7 +151,7 @@ class CollectorTest(unittest.TestCase):
         return json.loads((self.out / name).read_text())
 
     def test_every_agent_writes_what_the_site_reads(self):
-        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key"}))
+        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
         bad = [a for a in rep["agents"] if not a["ok"]]
         self.assertEqual(bad, [])
         self.assertIn("1 25544U", (self.out / "tle-active.txt").read_text())
@@ -167,6 +192,13 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(len(us), 1)
         self.assertEqual(us[0][:7], ["A32541", -93.61, 41.59, 271, 1764849600000, ["PLOUGHING_AND_SLUSH_REMOVAL", "SALTING"], "iowa-dot"])
         self.assertEqual(us[0][8]["route"], "I-35 N")
+        ww = self.load("vessels-world.json")["vessels"]
+        self.assertEqual(ww, [[636019825, -79.9, 9.3, 12.4, None, None, 0, "EVER TEST", 71, "BALBOA", "D5AB", 9811000, 142]])
+        po = self.load("ports.json")
+        suez = po["chokepoints"][0] if po["chokepoints"][0]["id"] == "chokepoint1" else po["chokepoints"][1]
+        self.assertEqual((suez["name"], suez["lat"], suez["avg7"], suez["prev28"], suez["change_pct"]), ("Suez Canal", 30.6, 30.0, 60.0, -50.0))
+        self.assertEqual(suez["days"][-1][1:], [30, 10, 8, 9, 20, 900000])
+        self.assertEqual([p[1] for p in po["ports"]], ["Singapore", "Rotterdam"])   # busiest first; no position, no row
         pat = self.load("patents.json")
         self.assertEqual(pat["status"], "ok")
         self.assertEqual(pat["topics"][0]["items"][0], {"number": "12345678", "title": "Satellite thing", "date": "2026-12-01", "assignees": ["ACME"]})
@@ -176,11 +208,11 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual([a["agent"] for a in st["agents"]], collector.AGENTS)
 
     def test_the_integration_api_is_built_from_the_snapshots(self):
-        collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key"}))
+        collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
         idx = self.load("api/v1/index.json")
         self.assertEqual((idx["api"], idx["version"][:2], idx["read_only"]), ("osnit", "1.", True))
         self.assertEqual({f["status"] for f in idx["feeds"]}, {"ok"})
-        self.assertEqual(len(idx["feeds"]), 16)
+        self.assertEqual(len(idx["feeds"]), 18)
         self.assertTrue(all(f["url"].startswith("https://logankenney.github.io/OsNit/data/") and f["bytes"] > 0 for f in idx["feeds"]))
         ev = self.load("api/v1/events.json")
         self.assertEqual(ev["count"], len(ev["events"]))
@@ -193,13 +225,15 @@ class CollectorTest(unittest.TestCase):
         self.assertIn("Tsunami flag set", quake["detail"])
         kinds = {e["kind"] for e in ev["events"]}
         self.assertTrue({"earthquake", "geomagnetic", "solar_wind", "aircraft_emergency", "launch", "near_earth_object", "patent", "news"} <= kinds)
+        ship = [e for e in ev["events"] if e["kind"] == "shipping"]
+        self.assertEqual([(e["level"], e["title"]) for e in ship], [("md", "Suez Canal: transits down 50% (30 a day, last 7 days)")])
         storm = [e for e in ev["events"] if e["kind"] == "geomagnetic"][0]
         self.assertEqual((storm["level"], storm["title"]), ("hi", "Geomagnetic storm, Kp 5.7 (G1)"))
         self.assertEqual(len({e["id"] for e in ev["events"]}), len(ev["events"]))
         self.assertTrue(all(len(e["time"]) == 20 and e["time"].endswith("Z") for e in ev["events"]), [e["time"] for e in ev["events"]])
         br = self.load("api/v1/brief.json")
         self.assertEqual(sum(br["counts"].values()), ev["count"])
-        self.assertEqual(br["feeds"], {"ok": 16, "stale": 0, "total": 16})
+        self.assertEqual(br["feeds"], {"ok": 18, "stale": 0, "total": 18})
         self.assertEqual(br["lines"][0]["id"], first["id"])
 
     def test_kp_reads_the_old_header_row_shape_too(self):
@@ -242,6 +276,18 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(rep["agents"][0]["status"], "needs_key")
         self.assertEqual(self.load("patents.json")["status"], "needs_key")
 
+    def test_worldwide_ships_without_an_account_says_so_and_never_logs_the_user_name(self):
+        rep = collector.run(["vessels_world"], self.out, ctx())
+        self.assertEqual(rep["agents"][0]["status"], "needs_key")
+        self.assertIn("AISHUB_USERNAME", self.load("vessels-world.json")["note"])
+        def refused(url, **kw):
+            if "aishub" in url:
+                raise OSError("bad address " + url)
+            return answers(url, **kw)
+        rep = collector.run(["vessels_world"], self.out, ctx({"AISHUB_USERNAME": "secret-user"}, get=refused), build_api=False)
+        self.assertEqual(rep["agents"][0]["status"], "unavailable")
+        self.assertNotIn("secret-user", json.dumps(rep) + (self.out / "vessels-world.json").read_text())
+
     def test_a_failing_agent_does_not_stop_the_others(self):
         def broken(url, **kw):
             if "thespacedevs" in url:
@@ -267,7 +313,7 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(rows["ffffff"][6])
 
     def test_no_secret_is_written(self):
-        collector.run(["patents"], self.out, ctx({"USPTO_ODP_API_KEY": "test-key"}))
+        collector.run(["patents"], self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user"}))
         for p in (q for q in self.out.rglob("*") if q.is_file()):
             self.assertNotIn("test-key", p.read_text())
 

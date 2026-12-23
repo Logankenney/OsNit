@@ -45,6 +45,7 @@ jobs:
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+          AISHUB_USERNAME: ${{ secrets.AISHUB_USERNAME }}
         run: python3 collector/run.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
