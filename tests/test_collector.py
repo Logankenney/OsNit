@@ -72,6 +72,48 @@ def answers(url, **kw):
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.47, 65.01]},
              "properties": {"id": 902, "time": "2026-12-04T11:40:00Z", "tasks": [], "direction": None, "domain": "autori-oulu"}},
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": []}, "properties": {"id": 903}}]}).encode())
+    cam_layers = ("CalOES", "TravelInfoCameras", "TripCheck", "Traffic_Cameras_View", "CHART", "DOTD", "ALDOT", "TRANSPORTATION_traffic")
+    if "/query?" in url and any(k in url for k in cam_layers):   # the state open-data layers the cameras agent reads
+        assert "outSR=4326" in url
+        a = {"CalOES": {"Camera_ID": "antelopemtn", "Location": "Antelope Mtn. (Lassen) 1", "County": "lassen", "CameraType": "ALERTCalifornia",
+                        "Thumbnail_Url": "https://cameras.alertcalifornia.org/public-camera-data/Axis-AntelopeMtn/latest-frame.jpg", "Webcam_URL": "https://cameras.alertcalifornia.org/?id=Axis-AntelopeMtn"},
+             "TravelInfoCameras": {"OBJECTID": 1001, "CameraTitle": "I-5 at Interstate Bridge SB", "ImageURL": "https://www.tripcheck.com/RoadCams/cams/I-5%20Bridge%20SB%20North_pid4676.jpg", "CompassDirection": "S"},
+             "TripCheck": {"attributes_title": "I-5 Bridge", "attributes_route": "I-5 ", "attributes_filename": "https://tripcheck.com/RoadCams/cams/I-5 Bridge SB North_pid4676.jpg", "attributes_publishedImageId": 4676},
+             "Traffic_Cameras_View": {"COMMON_ID": "AMTV02", "Desc_": "AM - I-35 @ MM 104.3", "REGION": "Ames", "ImageURL": "https://atmsqf.iowadot.gov/SNAPSHOTS/PUBLIC/Metro/amtv02hd.jpeg", "VideoURL": "https://video.iowadot.gov/hls/ames/amtv02lb/playlist.m3u8"},
+             "CHART": {"ID": "0000309302", "location": "I-95N AT I-695", "hlsurl": "https://strmr5.sha.maryland.gov/rtplive/0000309302/playlist.m3u8", "CCTVPublicURL": "https://chart.maryland.gov/Video/GetVideo/0000309302"},
+             "DOTD": {"Id": "LADOTD--100", "Name": "I-20 at I-220", "RoadwayName": "I-20", "Url": "https://511la.org/map/Cctv/100--1", "VideoUrl": "http://insecure.example/x.m3u8", "Status": "Enabled"},
+             "ALDOT": {"Id": 1574, "ImageSupported": 1, "ImageUrl": "https://api.algotraffic.com/v3/Cameras/1574/snapshot.jpg", "StreamUrl": "https://cdn3.wowza.com/x/playlist.m3u8", "PrimaryRoad": "11th Ave", "CrossStreet": "17th St.", "OrganizationId": "Birmingham", "Disabled": "0"},
+             "TRANSPORTATION_traffic": {"CAMERA_ID": 229, "LOCATION_NAME": " BEN WHITE BLVD  / LAMAR BLVD", "SCREENSHOT_ADDRESS": "https://cctv.austinmobility.io/image/229.jpg", "CAMERA_STATUS": "TURNED_ON"}}
+        attrs = next(v for k, v in a.items() if k in url)
+        return json.dumps({"features": [{"attributes": attrs, "geometry": {"x": -100.5, "y": 40.25}}], "exceededTransferLimit": False}).encode()
+    if "drivebc.ca/api/webcams" in url:
+        return json.dumps([{"id": 543, "name": "Campbell River - W", "region_name": "Vancouver Island", "is_on": True, "should_appear": True, "location": {"type": "Point", "coordinates": [-125.282994, 50.013911]}},
+                           {"id": 544, "name": "Off", "is_on": False, "should_appear": True, "location": {"coordinates": [-125, 50]}}]).encode()
+    if "web.seattle.gov/Travelers" in url:
+        return json.dumps({"Features": [{"PointCoordinate": [47.5611, -122.3867], "Cameras": [{"Id": "CMR-0038", "Description": "42nd Ave SW & SW Alaska St", "ImageUrl": "42_SW_Alaska.jpg", "Type": "sdot"},
+                                                                                   {"Id": "SR99", "Description": "SR-99", "ImageUrl": "099vc03415.jpg", "Type": "wsdot"}]}]}).encode()
+    if "datastore/dump/824d2986" in url:
+        return ('_id,REC_ID,IMAGEURL,REFURL1,DIRECTION1,MAINROAD,CROSSROAD,geometry\n'
+                '1,8035,https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8035.jpg,http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8035n.jpg,North,CARLTON ST,CHURCH ST,"{""type"": ""Point"", ""coordinates"": [-79.3792, 43.6619]}"\n').encode()
+    if "data.calgary.ca/resource/k7p9-kppz" in url:
+        return json.dumps([{"camera_url": {"url": "https://trafficcam.calgary.ca/loc0.jpg", "description": "Camera 1"}, "quadrant": "SW/SE", "camera_location": "Glenmore Trail / Macleod Trail S", "point": {"type": "Point", "coordinates": [-114.07, 50.99]}}]).encode()
+    if "ws.mapserver.transports.gouv.qc.ca" in url:
+        assert "EPSG%3A4326" in url
+        return json.dumps({"features": [{"id": 3887, "properties": {"IDEcamera": "3887", "DescriptionLocalisationEn": "Route 289 at chemin du Mont-Bleu", "NomRegionDiffusion": "Bas-Saint-Laurent",
+                                                                     "URL_FLUX_DONNEE": "https://www.quebec511.info/Carte/Fenetres/FenetreVideo.html?id=3887"}, "geometry": {"type": "Point", "coordinates": [-69.39384, 47.54148]}}]}).encode()
+    if "tmc.deldot.gov/json/videocamera.json" in url:
+        return json.dumps({"videoCameras": [{"id": "KCAM001", "title": "DE 1 @ MILFORD NECK RD", "county": "Kent", "lat": 38.99, "lon": -75.45, "enabled": True, "status": "Active",
+                                              "urls": {"m3u8": "http://video.deldot.gov:1935/live/KCAM001.stream/playlist.m3u8", "m3u8s": "https://video.deldot.gov:443/live/KCAM001.stream/playlist.m3u8"}}]}).encode()
+    if "Traffic_Camera_Locations_En.xml" in url:
+        return (b'<?xml version="1.0" encoding="UTF-8"?><image-list><image><key>H429F</key><district>Southern</district><description>Aberdeen Praya Road near Fish Market [H429F]</description>'
+                b'<latitude>22.24845</latitude><longitude>114.1505</longitude><url>https://tdcctv.data.one.gov.hk/H429F.JPG</url></image></image-list>')
+    if "trafficnz.info/service/traffic/rest/4/cameras/all" in url:
+        cam = '<camera><id>{}</id><name>SH1 Tinwald</name><imageUrl>/camera/{}.jpg</imageUrl><viewUrl>/camera/view/{}</viewUrl><latitude>-43.9</latitude><longitude>171.7</longitude><offline>{}</offline><region><id>11</id><name>Canterbury</name></region></camera>'
+        return ('<response>' + cam.format(714, 714, 714, "false") + cam.format(715, 715, 715, "true") + '</response>').encode()
+    if "511ga.org/api/v2/get/cameras" in url:
+        assert "key=ga-key" in url
+        return json.dumps([{"Id": 186, "Roadway": "SR154", "Location": "GDOT-0054: SR154 W at Stanton Rd", "Latitude": 33.698067, "Longitude": -84.44784,
+                            "Views": [{"Id": 186, "Url": "https://511ga.org/map/Cctv/186", "Status": "Enabled"}, {"Id": 187, "Url": "https://511ga.org/map/Cctv/187", "Status": "Disabled"}]}]).encode()
     if "weathercam/v1/stations" in url:
         assert kw["headers"]["Accept-Encoding"] == "gzip"
         return gzip.compress(json.dumps({"type": "FeatureCollection", "features": [
@@ -185,7 +227,7 @@ class CollectorTest(unittest.TestCase):
         return json.loads((self.out / name).read_text())
 
     def test_every_agent_writes_what_the_site_reads(self):
-        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user", "BARENTSWATCH_CLIENT_ID": "me@example.org:osnit", "BARENTSWATCH_CLIENT_SECRET": "bw-secret"}))
+        rep = collector.run(collector.AGENTS, self.out, ctx({"USPTO_ODP_API_KEY": "test-key", "AISHUB_USERNAME": "test-user", "BARENTSWATCH_CLIENT_ID": "me@example.org:osnit", "BARENTSWATCH_CLIENT_SECRET": "bw-secret", "OSNIT_511_GA_KEY": "ga-key"}))
         bad = [a for a in rep["agents"] if not a["ok"]]
         self.assertEqual(bad, [])
         self.assertIn("1 25544U", (self.out / "tle-active.txt").read_text())
@@ -216,12 +258,15 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(tr["trucks"][1][5:], [["OTHER"], "autori-oulu", []])
         self.assertEqual(tr["domains"], {"state-roads": 1, "autori-oulu": 1})
         cam = self.load("cameras.json")
-        self.assertEqual(cam["counts"], {"nyc": 1, "tfl": 1, "caltrans": 1, "digitraffic": 1, "lta": 1})   # offline and removed ones dropped
         self.assertEqual(cam["errors"], {})
+        self.assertEqual({k for k, n in cam["counts"].items() if n != 1}, {"oregon"})    # offline and removed dropped; Oregon duplicates WSDOT
+        self.assertEqual(len(cam["counts"]), 22)                                         # 21 open publishers and Georgia's keyed 511
+        self.assertNotIn("kga", cam["needs_key"])
+        self.assertEqual(len(cam["needs_key"]), 11)
         src = [s[0] for s in cam["sources"]]
         by = {src[c[5]]: c for c in cam["cameras"]}
-        self.assertEqual(by["nyc"], ["4f8c", -73.97922, 40.7718, "Central Park West @ 65 St", "Manhattan", 0, "4f8c/image", ""])
-        self.assertEqual(by["tfl"][6:], ["00002.00865.jpg", "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.mp4"])
+        self.assertEqual(by["nyc"], ["4f8c", -73.97922, 40.7718, "Central Park West @ 65 St", "Manhattan", 0, "4f8c/image", "", ""])
+        self.assertEqual(by["tfl"][6:8], ["00002.00865.jpg", "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00002.00865.mp4"])
         self.assertEqual(by["tfl"][4], "London · looking West")
         self.assertEqual(by["caltrans"][0], "D7-1")
         self.assertEqual(by["caltrans"][6], "d7/cctv/image/i110196avenue26offramp/i110196avenue26offramp.jpg")
@@ -229,9 +274,25 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(by["digitraffic"][3], "Road 51, Inkoo")
         self.assertEqual(by["digitraffic"][6], ["C0150301.jpg", "C0150302.jpg"])
         self.assertEqual(by["lta"][6], "")                                # Singapore's links expire: the page fetches a fresh one
-        for c in cam["cameras"]:                                          # every picture is on its publisher's https host
+        self.assertNotIn("oregon", by)                                    # WSDOT already lists that TripCheck picture
+        self.assertEqual(by["wsdot"][4], "Washington State · looking S")
+        self.assertEqual(by["iowa"][6:8], ["Metro/amtv02hd.jpeg", "https://video.iowadot.gov/hls/ames/amtv02lb/playlist.m3u8"])
+        self.assertEqual(by["maryland"][6:], ["", "https://strmr5.sha.maryland.gov/rtplive/0000309302/playlist.m3u8", "https://chart.maryland.gov/Video/GetVideo/0000309302"])
+        self.assertEqual(by["louisiana"][6:8], ["100--1", ""])             # an http stream cannot play in an https page
+        self.assertEqual(by["delaware"][7], "https://video.deldot.gov:443/live/KCAM001.stream/playlist.m3u8")
+        self.assertEqual(by["austin"][3], "BEN WHITE BLVD / LAMAR BLVD")
+        self.assertEqual(by["seattle"][0], "CMR-0038")                    # WSDOT's cameras come with WSDOT's own list
+        self.assertEqual(by["toronto"][6], ["CameraImages/loc8035.jpg", "ComparisonImages/loc8035n.jpg"])
+        self.assertEqual(by["toronto"][3], "Carlton St at Church St")
+        self.assertEqual(by["quebec"][6:], ["", "", "https://www.quebec511.info/Carte/Fenetres/FenetreVideo.html?id=3887"])
+        self.assertEqual(by["hongkong"][3], "Aberdeen Praya Road near Fish Market")
+        self.assertEqual(by["nz"][0], "714")
+        self.assertEqual(by["kga"][6], "186")                             # only the enabled view
+        for c in cam["cameras"]:                                          # every picture and stream is on its publisher's https host
+            self.assertEqual(len(c), 9)
             for im in ([c[6]] if isinstance(c[6], str) else c[6]):
-                self.assertTrue((cam["sources"][c[5]][4] + im).startswith("https://"))
+                self.assertTrue((cam["sources"][c[5]][4] + im).startswith("https://") or not im)
+            self.assertTrue(c[7] == "" or c[7].startswith("https://"))
         no = self.load("vessels-no.json")
         self.assertIn("BarentsWatch", no["source"])
         self.assertEqual(no["vessels"], [[257000001, 5.32, 60.39, 11.3, 182.5, 180, 0, "NORDLYS", 60, "BERGEN", "LHAB", 9000002, 58]])
@@ -328,7 +389,8 @@ class CollectorTest(unittest.TestCase):
         cam = self.load("cameras.json")
         self.assertEqual(cam["counts"]["tfl"], 0)
         self.assertIn("tfl down", cam["errors"]["tfl"])
-        self.assertEqual(len(cam["cameras"]), 4)
+        self.assertEqual(len(cam["cameras"]), sum(cam["counts"].values()))
+        self.assertEqual(cam["counts"]["nyc"], 1)
 
     def test_patents_without_a_key_says_so(self):
         rep = collector.run(["patents"], self.out, ctx())

@@ -48,6 +48,18 @@ jobs:
           AISHUB_USERNAME: ${{ secrets.AISHUB_USERNAME }}
           BARENTSWATCH_CLIENT_ID: ${{ secrets.BARENTSWATCH_CLIENT_ID }}
           BARENTSWATCH_CLIENT_SECRET: ${{ secrets.BARENTSWATCH_CLIENT_SECRET }}
+          OSNIT_511_GA_KEY: ${{ secrets.OSNIT_511_GA_KEY }}
+          OSNIT_511_WI_KEY: ${{ secrets.OSNIT_511_WI_KEY }}
+          OSNIT_511_AZ_KEY: ${{ secrets.OSNIT_511_AZ_KEY }}
+          OSNIT_511_NV_KEY: ${{ secrets.OSNIT_511_NV_KEY }}
+          OSNIT_511_ID_KEY: ${{ secrets.OSNIT_511_ID_KEY }}
+          OSNIT_511_AK_KEY: ${{ secrets.OSNIT_511_AK_KEY }}
+          OSNIT_511_NC_KEY: ${{ secrets.OSNIT_511_NC_KEY }}
+          OSNIT_511_AB_KEY: ${{ secrets.OSNIT_511_AB_KEY }}
+          OSNIT_511_ON_KEY: ${{ secrets.OSNIT_511_ON_KEY }}
+          OSNIT_511_PE_KEY: ${{ secrets.OSNIT_511_PE_KEY }}
+          OSNIT_511_YT_KEY: ${{ secrets.OSNIT_511_YT_KEY }}
+          OSNIT_511_NY_KEY: ${{ secrets.OSNIT_511_NY_KEY }}
         run: python3 collector/run.py
       - name: Configure Pages
         uses: actions/configure-pages@v5

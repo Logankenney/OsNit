@@ -10,7 +10,7 @@ the collector agents in GitHub Actions about every hour and served from `data/`.
 | New in orbit, 30 days | CelesTrak GP, `GROUP=last-30-days` | live, collector fallback (`last30`) | Free public data |
 | Vessels (AIS) | Fintraffic Digitraffic Marine | live positions, collector names (`vessels`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
 | Road maintenance trucks | Fintraffic Digitraffic Road, maintenance tracking `routes/latest?domain=all` | live, collector fallback (`trucks`) | CC BY 4.0, "Source: Fintraffic / digitraffic.fi" |
-| Street cameras (CCTV) | NYC DOT `webcams.nyctmc.org/api/cameras`; TfL `api.tfl.gov.uk/Place/Type/JamCam`; Caltrans `cwwp2.dot.ca.gov/data/d1..d12/cctv`; Fintraffic `tie.digitraffic.fi/api/weathercam/v1/stations`; LTA `api.data.gov.sg/v1/transport/traffic-images` | collector list (`cameras`); pictures live from each publisher | NYC DOT open data with credit; Powered by TfL Open Data (OGL v2); Caltrans public; CC BY 4.0 "Source: Fintraffic / digitraffic.fi"; Singapore Open Data Licence |
+| Street cameras (CCTV) | NYC DOT `webcams.nyctmc.org/api/cameras`; TfL `api.tfl.gov.uk/Place/Type/JamCam`; Caltrans `cwwp2.dot.ca.gov/data/d1..d12/cctv`; Fintraffic `tie.digitraffic.fi/api/weathercam/v1/stations`; LTA `api.data.gov.sg/v1/transport/traffic-images`; state, city and provincial open-data layers and APIs listed under Street cameras below | collector list (`cameras`); pictures live from each publisher | NYC DOT open data with credit; Powered by TfL Open Data (OGL v2); Caltrans public; CC BY 4.0 "Source: Fintraffic / digitraffic.fi"; Singapore Open Data Licence |
 | Aircraft (ADS-B) | The OpenSky Network; adsb.lol | collector (`aircraft`) | OpenSky: non-commercial research use with credit; adsb.lol: ODbL |
 | Earthquakes | USGS Earthquake Hazards Program | live | US public domain |
 | Natural events | NASA EONET v3 | live | US public domain |
@@ -43,14 +43,43 @@ positions the same way and can be added one by one.
 
 ## Street cameras
 
-Only official, public traffic camera programmes, published by the agency that runs them for anyone to watch: NYC DOT
-(about 950 intersections), Transport for London's JamCams (about 900, each with a 10-second clip), Caltrans (about 3,300
-on California's highways, most with a live HLS stream that plays where the browser supports it), Fintraffic's road weather
-cameras (about 800 in Finland) and Singapore's LTA expressway cameras. Private, unsecured or "found" cameras (Insecam-style
-lists, default-password devices) are never used. NYC DOT's list does not allow reading from another site, so the
-collector fetches the list; every picture is still loaded by your browser from the publisher. Singapore's picture links
-expire within minutes, so the page asks data.gov.sg for the current one when you open a camera. Ontario 511 and WSDOT
-need a key or registration and are not included yet.
+Only official, public traffic camera programmes, published by the agency that runs them for anyone to watch. Private,
+unsecured or "found" cameras (Insecam-style lists, default-password devices) are never used. The collector reads each
+publisher's camera list; every picture and stream is still loaded by your browser from the publisher, and only https
+links are kept.
+
+| Network | List read by the collector | Pictures |
+|---|---|---|
+| NYC DOT | `webcams.nyctmc.org/api/cameras` | still |
+| Transport for London JamCams | `api.tfl.gov.uk/Place/Type/JamCam` | still and 10-second clip |
+| Caltrans (12 districts) | `cwwp2.dot.ca.gov/data/dN/cctv/cctvStatusDN.json` | still and HLS |
+| ALERTCalifornia (UC San Diego wildfire cameras) | CalOES California Webcams ArcGIS layer | still |
+| WSDOT | `data.wsdot.wa.gov` TravelInfoCamerasWeather ArcGIS layer | still |
+| Oregon DOT TripCheck | TripCheck_Cameras ArcGIS layer (pictures WSDOT already lists are skipped) | still |
+| Seattle DOT | `web.seattle.gov/Travelers/api/Map/Data` | still |
+| Iowa DOT | Traffic_Cameras_View ArcGIS layer | still and HLS |
+| Maryland SHA CHART | `chartimap1.sha.maryland.gov` Cameras MapServer | HLS |
+| DelDOT | `tmc.deldot.gov/json/videocamera.json` | HLS |
+| Louisiana DOTD | DOTD_Traffic_Cameras ArcGIS layer | link to 511la.org |
+| ALDOT (ALGO Traffic) | ALDOT_TC_HLS_Public ArcGIS layer | still and HLS |
+| City of Austin | TRANSPORTATION_traffic_cameras ArcGIS layer | still |
+| DriveBC | `www.drivebc.ca/api/webcams/` | still |
+| City of Toronto | open data CKAN datastore (traffic cameras) | still, with up to 4 directions |
+| City of Calgary | `data.calgary.ca` Socrata `k7p9-kppz` | still |
+| Québec MTMD | `ws.mapserver.transports.gouv.qc.ca` WFS | link to Québec 511 |
+| Fintraffic | `tie.digitraffic.fi/api/weathercam/v1/stations` | still |
+| Singapore LTA | `api.data.gov.sg/v1/transport/traffic-images` (links expire, so the page fetches a fresh one) | still |
+| Hong Kong Transport Department | `static.data.gov.hk` Traffic_Camera_Locations_En.xml | still |
+| NZ Transport Agency | `trafficnz.info/service/traffic/rest/4/cameras/all` | still |
+
+Twelve more 511 systems use the same developer API (`/api/v2/get/cameras`, or `/api/getcameras` for New York) and
+need a free developer key from each site. Each turns on when its key is saved as an Actions secret:
+`OSNIT_511_GA_KEY` (511ga.org), `_WI_` (511wi.gov), `_AZ_` (az511.com), `_NV_` (nvroads.com), `_ID_` (511.idaho.gov),
+`_AK_` (511.alaska.gov), `_NC_` (drivenc.gov), `_AB_` (511.alberta.ca), `_ON_` (511on.ca), `_PE_` (511.gov.pe.ca),
+`_YT_` (511yukon.ca) and `_NY_` (511ny.org).
+
+Not included: Ottawa (pictures need a client certificate), Kentucky, Hawaii and Colorado (http-only pictures or an
+unclear owner), Taiwan (refuses connections) and Mexico (no official open camera feed found).
 
 ## Close-up map tiles (read by your browser when you zoom in)
 
