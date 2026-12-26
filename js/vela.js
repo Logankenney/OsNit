@@ -57,7 +57,7 @@
     [/camera|cctv|webcam|jamcam|street ?cam/, function () {
       var C = OS.state.cams || {}, L = C.list || []; if (!L.length) return ['The street camera list has not loaded yet.', ''];
       var near = C.nearest(OS.view.lat, OS.view.lon, 1, 400)[0];
-      return [OS.num(L.length) + ' public street and road cameras are on the map: ' + (C.sources || []).filter(function (s) { return C.counts[s[0]]; }).map(function (s) { return s[1] + ' ' + OS.num(C.counts[s[0]]); }).join(', ') + '. ' + (near ? 'Nearest the middle of the map: ' + near[1].name + ', ' + OS.num(near[0], 1) + ' km. ' : '') + 'Tap a pink mark for its live picture, or open the Cameras tab.', 'NYC DOT, TfL, Caltrans, Fintraffic, LTA'];
+      return [OS.num(L.length) + ' public street and road cameras are on the map: ' + (C.sources || []).filter(function (s) { return C.counts[s[0]]; }).sort(function (a, b) { return C.counts[b[0]] - C.counts[a[0]]; }).slice(0, 8).map(function (s) { return s[1] + ' ' + OS.num(C.counts[s[0]]); }).join(', ') + ' and more' + '. ' + (near ? 'Nearest the middle of the map: ' + near[1].name + ', ' + OS.num(near[0], 1) + ' km. ' : '') + 'Tap a pink mark for its live picture, or open the Cameras tab.', 'state DOTs, cities, 511 systems and transport agencies'];
     }],
     [/truck|lorry|plough|plow|gritter|salting|road/, function () {
       var T = OS.state.trucks || {}, L = T.list || []; if (!L.length) return ['The road maintenance truck feed has not reported yet.', ''];

@@ -20,7 +20,7 @@ names the source of every answer.
 | Maritime | Live ships on the Finnish and Norwegian coastal AIS networks with type, status, speed and destination; worldwide once an AISHub account is added | Fintraffic Digitraffic, Kystverket, AISHub |
 | Shipping | Daily transits through about 28 world chokepoints (Suez, Panama, Hormuz, Malacca...) with the change on the month before, and the world's busiest ports | IMF PortWatch |
 | Trucks | Live road maintenance trucks in Finland (snowploughs, salting and sanding trucks, graders, inspection vans) with their task, heading and last route | Fintraffic Digitraffic |
-| Cameras | About 6,000 public street and road cameras (NYC DOT, TfL JamCams, Caltrans, Fintraffic, Singapore LTA): the live picture of any camera, TfL video clips and Caltrans live video, the cameras nearest the middle of the map, and camera names on the street-level map | NYC DOT, TfL, Caltrans, Fintraffic, LTA |
+| Cameras | About 17,000 public street and road cameras from 21 official networks, most in the US and Canada (state DOTs, cities, 511 systems, ALERTCalifornia wildfire cameras, TfL, Fintraffic, Singapore, Hong Kong, New Zealand): the live picture or live stream of any camera, a fly-to list of camera areas, and camera names on the street-level map. Twelve more 511 systems switch on when their free developer keys are added | State DOTs, cities, 511 systems, transport agencies |
 | Air | An ADS-B snapshot with emergency squawks flagged | The OpenSky Network, else adsb.lol |
 | Earth | M2.5+ earthquakes (7 days), open natural events, US extreme and severe warnings | USGS, NASA EONET, NWS |
 | Space weather | Kp, NOAA R/S/G scales, X-ray flares, solar wind, aurora oval | NOAA SWPC |
