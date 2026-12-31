@@ -18,7 +18,7 @@
 | `vessels_no` | `vessels-no.json` | Kystverket open AIS stream (Norwegian waters), about 110 s of NMEA decoded by `collector/ais.py` |
 | `trucks` | `trucks.json` | Digitraffic road maintenance tracking, latest truck positions |
 | `trucks_us` | `trucks-us.json` | Iowa DOT snowplough AVL (public ArcGIS feature service) |
-| `cameras` | `cameras.json` | Public street and road cameras from about 20 official networks: US state DOTs (CA, WA, OR, IA, MD, DE, LA, AL), ALERTCalifornia, NYC, Seattle, Austin, BC, Toronto, Calgary, Québec, TfL, Fintraffic, Singapore, Hong Kong, New Zealand; 12 more 511 systems once their free keys are added (`OSNIT_511_<XX>_KEY`) |
+| `cameras` | `cameras.json` | Public street and road cameras from 26 official networks: US state DOTs (CA, WA, OR, IA, MD, DE, LA, AL, KY, IL, MO, SD), ALERTCalifornia, NYC, Seattle, Austin, BC, Toronto, Ottawa, Calgary, Québec, TfL, Fintraffic, Singapore, Hong Kong, New Zealand; 18 more 511 and DOT systems once their free keys are added (`OSNIT_511_<XX>_KEY`) |
 | `patents` | `patents.json` | USPTO Open Data Portal (key) |
 | `news` | `news.json` | GDELT DOC 2.0 |
 
