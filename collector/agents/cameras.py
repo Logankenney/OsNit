@@ -48,7 +48,7 @@ from common import iso
 
 NAME = "cameras"
 FILES = ["cameras.json"]
-SOURCE = "official public traffic camera lists of 30 agencies (see collector/agents/cameras.py)"
+SOURCE = "official public traffic camera lists of about 45 agencies (see collector/agents/cameras.py)"
 DIGI = {"Digitraffic-User": "OsNit/1.0", "Accept-Encoding": "gzip"}
 
 # key, region, publisher, licence, image prefix, page, refresh seconds (how often the page reloads an open picture)
@@ -66,7 +66,7 @@ SOURCES = [
     ["maryland", "Maryland", "MDOT SHA CHART traffic video", "Maryland CHART, public", "", "https://chart.maryland.gov/TrafficCameras/GetTrafficCameras", 0],
     ["delaware", "Delaware", "DelDOT traffic cameras", "DelDOT, public", "", "https://deldot.gov/map/", 0],
     ["louisiana", "Louisiana", "Louisiana DOTD (511LA)", "LA DOTD, public", "https://511la.org/map/Cctv/", "https://511la.org/", 60],
-    ["alabama", "Alabama", "ALDOT ALGO Traffic cameras", "ALDOT, public", "https://api.algotraffic.com/v3/Cameras/", "https://algotraffic.com/", 60],
+    ["alabama", "Alabama", "ALDOT ALGO Traffic cameras", "ALDOT, public", "https://api.algotraffic.com/v4/Cameras/", "https://algotraffic.com/", 60],
     ["austin", "Austin", "City of Austin traffic cameras", "City of Austin, public", "https://cctv.austinmobility.io/image/", "https://data.mobility.austin.gov/", 60],
     ["drivebc", "British Columbia", "DriveBC highway cameras", "Open Government Licence - British Columbia", "https://www.drivebc.ca/images/", "https://www.drivebc.ca/", 120],
     ["toronto", "Toronto", "City of Toronto traffic cameras", "Open Government Licence - Toronto", "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/", "https://www.toronto.ca/services-payments/streets-parking-transportation/road-restrictions-closures/restrictions-map/?camera=true", 60],
@@ -74,6 +74,11 @@ SOURCES = [
     ["quebec", "Québec", "Québec 511 (Ministère des Transports)", "Gouvernement du Québec, CC BY 4.0", "", "https://www.quebec511.info/", 0],
     ["hongkong", "Hong Kong", "Transport Department traffic snapshots", "DATA.GOV.HK terms of use", "https://tdcctv.data.one.gov.hk/", "https://www.hkemobility.gov.hk/", 120],
     ["nz", "New Zealand", "NZ Transport Agency traffic cameras", "NZTA, CC BY 4.0", "https://www.trafficnz.info/camera/", "https://www.journeys.nzta.govt.nz/", 60],
+    ["ottawa", "Ottawa", "City of Ottawa traffic cameras", "City of Ottawa, public", "https://traffic.ottawa.ca/camera?id=", "https://traffic.ottawa.ca/en/traffic-map-data-lists-and-resources/traffic-camera-locations", 60],
+    ["kentucky", "Kentucky", "KYTC and TRIMARC traffic cameras", "KYTC, public", "https://www.trimarc.org/images/", "https://goky.ky.gov/", 60],
+    ["illinois", "Illinois", "IDOT traffic cameras (Getting Around Illinois, Travel Midwest)", "IDOT, public", "https://cctv.travelmidwest.com/snapshots/", "https://www.gettingaroundillinois.com/", 60],
+    ["missouri", "Missouri", "MoDOT traveler cameras", "MoDOT, public", "", "https://traveler.modot.org/map/", 0],
+    ["southdakota", "South Dakota", "SD511 road cameras (SDDOT)", "SDDOT, public", "https://sd.cdn.iteris-atis.com/camera_images/", "https://www.sd511.org/", 300],
 ]
 # The shared "511 v2" developer API: region key -> (host, region, publisher). Each needs its own free developer key.
 KEYED = {
@@ -83,7 +88,11 @@ KEYED = {
     "NC": ("drivenc.gov", "North Carolina", "DriveNC (NCDOT)"), "AB": ("511.alberta.ca", "Alberta", "511 Alberta"),
     "ON": ("511on.ca", "Ontario", "Ontario 511 (MTO)"), "PE": ("511.gov.pe.ca", "Prince Edward Island", "511 PEI"),
     "YT": ("511yukon.ca", "Yukon", "511 Yukon"), "NY": ("511ny.org", "New York State", "511NY (NYSDOT)"),
+    "FL": ("fl511.com", "Florida", "FL511 (FDOT)"), "UT": ("udottraffic.utah.gov", "Utah", "UDOT Traffic"),
+    "NE": ("newengland511.org", "New England", "New England 511 (VT, NH, ME)"), "CT": ("ctroads.org", "Connecticut", "CTroads (CTDOT)"),
+    "TN": ("www.tdot.tn.gov", "Tennessee", "TDOT SmartWay"), "OH": ("publicapi.ohgo.com", "Ohio", "OHGO (ODOT)"),
 }
+V1 = {"NY", "CT"}   # sites that keep only the older /api/getcameras; the others try /api/v2 first, then that
 for k, (host, region, pub) in KEYED.items():
     SOURCES.append([f"k{k.lower()}", region, pub, f"{pub}, developer API terms", f"https://{host}/map/Cctv/", f"https://{host}/", 60])
 SI = {s[0]: i for i, s in enumerate(SOURCES)}
@@ -96,7 +105,7 @@ ARCGIS = {
     "iowa": "https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Traffic_Cameras_View/FeatureServer/0",
     "maryland": "https://chartimap1.sha.maryland.gov/arcgis/rest/services/CHART/Cameras/MapServer/0",
     "louisiana": "https://services1.arcgis.com/fXHQyq63u0UsTeSM/arcgis/rest/services/DOTD_Traffic_Cameras/FeatureServer/0",
-    "alabama": "https://services7.arcgis.com/33Tmvrm3G2UZLFK9/arcgis/rest/services/ALDOT_TC_HLS_Public/FeatureServer/0",
+    "kentucky": "https://services2.arcgis.com/CcI36Pduqd0OR4W9/arcgis/rest/services/trafficCamerasCur_Prd/FeatureServer/0",
     "austin": "https://services.arcgis.com/0L95CJ0VTaxqcmED/ArcGIS/rest/services/TRANSPORTATION_traffic_cameras/FeatureServer/0",
 }
 
@@ -332,13 +341,19 @@ def louisiana(ctx):
 
 
 def alabama(ctx):
+    """ALGO Traffic's own camera list (the old ArcGIS copy's links went dead in December 2026)."""
     out = []
-    for a, lon, lat in arcgis(ctx, ARCGIS["alabama"]):
-        img = https(a.get("ImageUrl")) if a.get("ImageSupported") in (1, "1", True) else ""
-        vid = https(a.get("StreamUrl"))
-        if ok_pos(lon, lat) and (img or vid) and str(a.get("Disabled", "0")) in ("0", "False", "false"):
-            name = " at ".join(x for x in [a.get("PrimaryRoad"), a.get("CrossStreet")] if x) or a.get("Name")
-            out.append(row("alabama", a.get("Id"), lon, lat, name, ", ".join(x for x in [a.get("OrganizationId"), "Alabama"] if x), img, vid))
+    for c in ctx.json("https://api.algotraffic.com/v4.0/Cameras", timeout=60) or []:
+        loc = c.get("location") or {}
+        lon, lat = num(loc.get("longitude")), num(loc.get("latitude"))
+        if c.get("accessLevel") != "Public" or not ok_pos(lon, lat):
+            continue
+        img, vid = https(c.get("snapshotImageUrl")), https((c.get("playbackUrls") or {}).get("hls"))
+        if img or vid:
+            road = loc.get("displayRouteDesignator") or loc.get("routeDesignator")
+            name = " at ".join(x for x in [road, loc.get("displayCrossStreet")] if x)
+            out.append(row("alabama", c.get("id"), lon, lat, name, ", ".join(x for x in [loc.get("city"), "Alabama"] if x), img, vid,
+                           https(c.get("permLink"))))
     return out
 
 
@@ -416,19 +431,99 @@ def keyed(ctx, region):
         return None
     k = f"k{region.lower()}"
     out = []
-    if region == "NY":   # 511NY keeps its older getcameras API
-        for c in ctx.json(f"https://511ny.org/api/getcameras?{urlencode({'key': key, 'format': 'json'})}", timeout=60) or []:
+    if region == "TN":   # TDOT SmartWay open data: the key goes in an Apikey header
+        for c in ctx.json("https://www.tdot.tn.gov/opendata/api/public/RoadwayCameras", headers={"Apikey": key}, timeout=60) or []:
+            pt = ((c.get("location") or {}).get("coordinates") or [{}])[0]
+            lon, lat = num(pt.get("lng")), num(pt.get("lat"))
+            img, vid = https(c.get("thumbnailUrl")), https(c.get("httpsVideoUrl"))
+            if ok_pos(lon, lat) and (img or vid) and str(c.get("active")).lower() == "true":
+                out.append(row(k, c.get("id"), lon, lat, c.get("title") or c.get("description"), ", ".join(x for x in [c.get("county"), name] if x), img, vid))
+        return out
+    if region == "OH":   # OHGO public API
+        for c in (ctx.json(f"https://publicapi.ohgo.com/api/v1/cameras?{urlencode({'api-key': key, 'page-all': 'true'})}", timeout=60) or {}).get("results") or []:
+            lon, lat = num(c.get("longitude")), num(c.get("latitude"))
+            views = [https(v.get("largeUrl") or v.get("smallUrl")) for v in c.get("cameraViews") or []]
+            views = [v for v in views if v]
+            if ok_pos(lon, lat) and views:
+                out.append(row(k, c.get("id"), lon, lat, c.get("location") or c.get("description"), name, views))
+        return out
+    data = None
+    if region not in V1:
+        try:
+            data = ctx.json(f"https://{host}/api/v2/get/cameras?{urlencode({'key': key, 'format': 'json', 'lang': 'en'})}", timeout=60)
+        except Exception:
+            data = None
+    if data is None:   # the older getcameras API (511NY, CTroads, and any site without v2)
+        for c in ctx.json(f"https://{host}/api/getcameras?{urlencode({'key': key, 'format': 'json'})}", timeout=60) or []:
             lon, lat = num(c.get("Longitude")), num(c.get("Latitude"))
             img = https(c.get("Url"))
             if ok_pos(lon, lat) and img and not c.get("Disabled") and not c.get("Blocked"):
                 out.append(row(k, c.get("ID"), lon, lat, c.get("Name"), ", ".join(x for x in [c.get("RoadwayName"), name] if x), img, https(c.get("VideoUrl"))))
         return out
-    for c in ctx.json(f"https://{host}/api/v2/get/cameras?{urlencode({'key': key, 'format': 'json', 'lang': 'en'})}", timeout=60) or []:
+    for c in data or []:
         lon, lat = num(c.get("Longitude")), num(c.get("Latitude"))
         views = [https(v.get("Url")) for v in c.get("Views") or [] if str(v.get("Status", "Enabled")).lower() == "enabled"]
         views = [v for v in views if v]
         if ok_pos(lon, lat) and views:
             out.append(row(k, c.get("Id"), lon, lat, c.get("Location") or c.get("Name"), ", ".join(x for x in [c.get("Roadway"), name] if x), views))
+    return out
+
+
+def ottawa(ctx):
+    out = []
+    for c in (ctx.json("https://traffic.ottawa.ca/service/camera", timeout=40) or {}).get("cameras") or []:
+        lon, lat, n = num(c.get("longitude")), num(c.get("latitude")), c.get("camera_number")
+        if ok_pos(lon, lat) and n is not None:
+            owner = "Ontario MTO, Ottawa" if c.get("cameraOwner") == "MTO" else "Ottawa"
+            out.append(row("ottawa", n, lon, lat, (c.get("name") or "").replace("(MTO) ", ""), owner, f"https://traffic.ottawa.ca/camera?id={n}"))
+    return out
+
+
+def kentucky(ctx):
+    out = []
+    for a, lon, lat in arcgis(ctx, ARCGIS["kentucky"]):
+        img = https(a.get("snapshot"))
+        if ok_pos(lon, lat) and img and a.get("status") == "Online":
+            out.append(row("kentucky", a.get("name") or a.get("id") or a.get("OBJECTID"), lon, lat, a.get("description"),
+                           ", ".join(x for x in [a.get("county") and f"{a['county']} County", "Kentucky"] if x), img))
+    return out
+
+
+def illinois(ctx):
+    """IDOT's published camera layer: its own Travel Midwest snapshots and Lake County PASSAGE's."""
+    out = []
+    for f in (ctx.json("https://opendata.arcgis.com/datasets/8a885da23dfb46caaa1827ad920fb5b1_0.geojson", timeout=90) or {}).get("features") or []:
+        p, g = f.get("properties") or {}, (f.get("geometry") or {}).get("coordinates") or [None, None]
+        lon, lat = num(g[0]), num(g[1])
+        img = https(p.get("SnapShot"))
+        if ok_pos(lon, lat) and img and str(p.get("TooOld")).lower() != "true":
+            name = p.get("CameraLocation") or ""
+            d = p.get("CameraDirection")
+            out.append(row("illinois", p.get("OBJECTID"), lon, lat, name, "Illinois" + (f" · looking {d}" if d else ""), img, "", https(p.get("ImgPath"))))
+    return out
+
+
+def missouri(ctx):
+    """MoDOT's traveler map: live streams only (its own CameraStream proxy links refuse other sites, so they are left out)."""
+    out = []
+    for c in ctx.json("https://traveler.modot.org/timconfig/feed/desktop/StreamingCams2.json", timeout=60) or []:
+        lon, lat, vid = num(c.get("x")), num(c.get("y")), https(c.get("html"))
+        if ok_pos(lon, lat) and vid.endswith(".m3u8") and not c.get("err"):
+            name = (c.get("location") or "").replace("_", " ").replace(" @ ", " at ")
+            out.append(row("missouri", name or vid, lon, lat, name, "Missouri", "", vid))
+    return out
+
+
+def southdakota(ctx):
+    out = []
+    for f in (ctx.json("https://sd.cdn.iteris-atis.com/geojson/icons/metadata/icons.cameras.geojson", timeout=40) or {}).get("features") or []:
+        p, g = f.get("properties") or {}, (f.get("geometry") or {}).get("coordinates") or [None, None]
+        lon, lat = num(g[0]), num(g[1])
+        views = [https(c.get("image")) for c in p.get("cameras") or []]
+        views = [v for v in views if v]
+        if ok_pos(lon, lat) and views:
+            out.append(row("southdakota", p.get("mrm") or p.get("name"), lon, lat, p.get("name"),
+                           ", ".join(x for x in [p.get("route"), "South Dakota"] if x), views))
     return out
 
 
@@ -460,7 +555,8 @@ AGENCIES = [("nyc", nyc), ("tfl", tfl), ("caltrans", caltrans), ("digitraffic", 
             ("alertca", alertca), ("wsdot", wsdot), ("seattle", seattle), ("oregon", oregon), ("iowa", iowa),
             ("maryland", maryland), ("delaware", delaware), ("louisiana", louisiana), ("alabama", alabama), ("austin", austin),
             ("drivebc", drivebc), ("toronto", toronto), ("calgary", calgary), ("quebec", quebec),
-            ("hongkong", hongkong), ("nz", nz)] + [(f"k{r.lower()}", (lambda r: lambda ctx: keyed(ctx, r))(r)) for r in KEYED]
+            ("hongkong", hongkong), ("nz", nz), ("ottawa", ottawa), ("kentucky", kentucky), ("illinois", illinois),
+            ("missouri", missouri), ("southdakota", southdakota)] + [(f"k{r.lower()}", (lambda r: lambda ctx: keyed(ctx, r))(r)) for r in KEYED]
 
 
 def picture_key(c):

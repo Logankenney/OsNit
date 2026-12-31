@@ -61,7 +61,7 @@ links are kept.
 | Maryland SHA CHART | `chartimap1.sha.maryland.gov` Cameras MapServer | HLS |
 | DelDOT | `tmc.deldot.gov/json/videocamera.json` | HLS |
 | Louisiana DOTD | DOTD_Traffic_Cameras ArcGIS layer | link to 511la.org |
-| ALDOT (ALGO Traffic) | ALDOT_TC_HLS_Public ArcGIS layer | still and HLS |
+| ALDOT (ALGO Traffic) | `api.algotraffic.com/v4.0/Cameras` (public cameras only) | still and HLS |
 | City of Austin | TRANSPORTATION_traffic_cameras ArcGIS layer | still |
 | DriveBC | `www.drivebc.ca/api/webcams/` | still |
 | City of Toronto | open data CKAN datastore (traffic cameras) | still, with up to 4 directions |
@@ -71,15 +71,25 @@ links are kept.
 | Singapore LTA | `api.data.gov.sg/v1/transport/traffic-images` (links expire, so the page fetches a fresh one) | still |
 | Hong Kong Transport Department | `static.data.gov.hk` Traffic_Camera_Locations_En.xml | still |
 | NZ Transport Agency | `trafficnz.info/service/traffic/rest/4/cameras/all` | still |
+| City of Ottawa (and Ontario MTO cameras in Ottawa) | `traffic.ottawa.ca/service/camera` | still |
+| KYTC and TRIMARC (Kentucky) | trafficCamerasCur_Prd ArcGIS layer (https pictures only) | still |
+| IDOT (Getting Around Illinois, Travel Midwest, Lake County PASSAGE) | IDOT's camera layer on opendata.arcgis.com | still |
+| MoDOT (Missouri) | `traveler.modot.org/timconfig/feed/desktop/StreamingCams2.json` | HLS |
+| SDDOT (SD511) | `sd.cdn.iteris-atis.com/geojson/icons/metadata/icons.cameras.geojson` | still, several views |
 
-Twelve more 511 systems use the same developer API (`/api/v2/get/cameras`, or `/api/getcameras` for New York) and
+Sixteen more 511 systems use the same developer API (`/api/v2/get/cameras`, or `/api/getcameras` for New York) and
 need a free developer key from each site. Each turns on when its key is saved as an Actions secret:
 `OSNIT_511_GA_KEY` (511ga.org), `_WI_` (511wi.gov), `_AZ_` (az511.com), `_NV_` (nvroads.com), `_ID_` (511.idaho.gov),
 `_AK_` (511.alaska.gov), `_NC_` (drivenc.gov), `_AB_` (511.alberta.ca), `_ON_` (511on.ca), `_PE_` (511.gov.pe.ca),
-`_YT_` (511yukon.ca) and `_NY_` (511ny.org).
+`_YT_` (511yukon.ca), `_NY_` (511ny.org), `_FL_` (fl511.com), `_UT_` (udottraffic.utah.gov), `_NE_` (newengland511.org: Vermont,
+New Hampshire, Maine) and `_CT_` (ctroads.org). Two more use their own free keys: `OSNIT_511_TN_KEY` (TDOT SmartWay open data,
+tdot.tn.gov) and `OSNIT_511_OH_KEY` (OHGO, publicapi.ohgo.com).
 
-Not included: Ottawa (pictures need a client certificate), Kentucky, Hawaii and Colorado (http-only pictures or an
-unclear owner), Taiwan (refuses connections) and Mexico (no official open camera feed found).
+Not included, and why: Hawaii (GoAkamai's camera service answers every request with a server error); Colorado, Indiana,
+Kansas, Nebraska and Minnesota (their maps load cameras through a closed site query, not a published list); Taiwan
+(its servers refuse connections from outside Taiwan, and its video links are http-only, which an https page cannot play);
+Michigan (its old public camera list was taken down); Mexico (no official open camera feed); MoDOT's own CameraStream
+links (they refuse other sites; its other 766 streams are included); Kentucky's http-only pictures.
 
 ## Close-up map tiles (read by your browser when you zoom in)
 

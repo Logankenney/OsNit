@@ -72,7 +72,7 @@ def answers(url, **kw):
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [25.47, 65.01]},
              "properties": {"id": 902, "time": "2026-12-04T11:40:00Z", "tasks": [], "direction": None, "domain": "autori-oulu"}},
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": []}, "properties": {"id": 903}}]}).encode())
-    cam_layers = ("CalOES", "TravelInfoCameras", "TripCheck", "Traffic_Cameras_View", "CHART", "DOTD", "ALDOT", "TRANSPORTATION_traffic")
+    cam_layers = ("CalOES", "TravelInfoCameras", "TripCheck", "Traffic_Cameras_View", "CHART", "DOTD", "trafficCamerasCur_Prd", "TRANSPORTATION_traffic")
     if "/query?" in url and any(k in url for k in cam_layers):   # the state open-data layers the cameras agent reads
         assert "outSR=4326" in url
         a = {"CalOES": {"Camera_ID": "antelopemtn", "Location": "Antelope Mtn. (Lassen) 1", "County": "lassen", "CameraType": "ALERTCalifornia",
@@ -82,10 +82,27 @@ def answers(url, **kw):
              "Traffic_Cameras_View": {"COMMON_ID": "AMTV02", "Desc_": "AM - I-35 @ MM 104.3", "REGION": "Ames", "ImageURL": "https://atmsqf.iowadot.gov/SNAPSHOTS/PUBLIC/Metro/amtv02hd.jpeg", "VideoURL": "https://video.iowadot.gov/hls/ames/amtv02lb/playlist.m3u8"},
              "CHART": {"ID": "0000309302", "location": "I-95N AT I-695", "hlsurl": "https://strmr5.sha.maryland.gov/rtplive/0000309302/playlist.m3u8", "CCTVPublicURL": "https://chart.maryland.gov/Video/GetVideo/0000309302"},
              "DOTD": {"Id": "LADOTD--100", "Name": "I-20 at I-220", "RoadwayName": "I-20", "Url": "https://511la.org/map/Cctv/100--1", "VideoUrl": "http://insecure.example/x.m3u8", "Status": "Enabled"},
-             "ALDOT": {"Id": 1574, "ImageSupported": 1, "ImageUrl": "https://api.algotraffic.com/v3/Cameras/1574/snapshot.jpg", "StreamUrl": "https://cdn3.wowza.com/x/playlist.m3u8", "PrimaryRoad": "11th Ave", "CrossStreet": "17th St.", "OrganizationId": "Birmingham", "Disabled": "0"},
+             "trafficCamerasCur_Prd": {"OBJECTID": 7, "name": "CCTV05161", "status": "Online", "county": "Jefferson", "description": "I-71 at Old Brownsboro Rd", "snapshot": "https://www.trimarc.org/images/milestone/CCTV_05_71_0103.jpg"},
              "TRANSPORTATION_traffic": {"CAMERA_ID": 229, "LOCATION_NAME": " BEN WHITE BLVD  / LAMAR BLVD", "SCREENSHOT_ADDRESS": "https://cctv.austinmobility.io/image/229.jpg", "CAMERA_STATUS": "TURNED_ON"}}
         attrs = next(v for k, v in a.items() if k in url)
         return json.dumps({"features": [{"attributes": attrs, "geometry": {"x": -100.5, "y": 40.25}}], "exceededTransferLimit": False}).encode()
+    if "api.algotraffic.com/v4.0/Cameras" in url:
+        loc = {"latitude": 33.5, "longitude": -86.8, "city": "Birmingham", "displayRouteDesignator": "I-20", "displayCrossStreet": "17th St"}
+        return json.dumps([{"id": 1574, "location": loc, "accessLevel": "Public", "snapshotImageUrl": "https://api.algotraffic.com/v4/Cameras/1574/snapshot.jpg",
+                            "playbackUrls": {"hls": "https://cdn3.wowza.com/x/playlist.m3u8"}, "permLink": "https://www.algotraffic.com?cameraId=1574"},
+                           {"id": 9, "location": loc, "accessLevel": "FirstResponder", "snapshotImageUrl": "https://api.algotraffic.com/v4/Cameras/9/snapshot.jpg"}]).encode()
+    if "traffic.ottawa.ca/service/camera" in url:
+        return json.dumps({"cameras": [{"cameraOwner": "MTO", "latitude": 45.349, "longitude": -75.79, "name": "(MTO) Hwy 417 near Pinecrest Rd", "camera_number": 2009, "id": 158}]}).encode()
+    if "opendata.arcgis.com/datasets/8a885da23dfb46caaa1827ad920fb5b1_0.geojson" in url:
+        f = lambda i, img, old: {"properties": {"OBJECTID": i, "CameraLocation": "I-39 Abe Lincoln Bridge North", "CameraDirection": "N", "SnapShot": img, "TooOld": old,
+                                                "ImgPath": "https://travelmidwest.com/showCamera?id=IL-IDOTD4-3001&direction=N"}, "geometry": {"type": "Point", "coordinates": [-89.07, 41.33]}}
+        return json.dumps({"features": [f(1, "https://cctv.travelmidwest.com/snapshots/IL-1.jpg", "false"), f(2, "https://cctv.travelmidwest.com/snapshots/IL-2.jpg", "true")]}).encode()
+    if "traveler.modot.org/timconfig/feed/desktop/StreamingCams2.json" in url:
+        return json.dumps([{"location": "100_@_S_Boyle_Ave", "x": -90.254, "y": 38.6272, "html": "https://6ae605e8ad364.streamlock.net/live/100.stream/playlist.m3u8", "err": False},
+                           {"location": "I-29 NB At 64th St", "x": -94.6, "y": 39.2, "html": "https://traveler.modot.org/tisvc/api/Tms/CameraStream/M029", "err": False}]).encode()
+    if "sd.cdn.iteris-atis.com/geojson" in url:
+        return json.dumps({"features": [{"geometry": {"type": "Point", "coordinates": [-97.06, 44.95]}, "properties": {"mrm": "179", "route": "I-29", "name": "Watertown North",
+                           "cameras": [{"image": "https://sd.cdn.iteris-atis.com/camera_images/CSDATY/1/latest.jpg"}, {"image": "https://sd.cdn.iteris-atis.com/camera_images/CSDATY/0/latest.jpg"}]}}]}).encode()
     if "drivebc.ca/api/webcams" in url:
         return json.dumps([{"id": 543, "name": "Campbell River - W", "region_name": "Vancouver Island", "is_on": True, "should_appear": True, "location": {"type": "Point", "coordinates": [-125.282994, 50.013911]}},
                            {"id": 544, "name": "Off", "is_on": False, "should_appear": True, "location": {"coordinates": [-125, 50]}}]).encode()
@@ -260,9 +277,9 @@ class CollectorTest(unittest.TestCase):
         cam = self.load("cameras.json")
         self.assertEqual(cam["errors"], {})
         self.assertEqual({k for k, n in cam["counts"].items() if n != 1}, {"oregon"})    # offline and removed dropped; Oregon duplicates WSDOT
-        self.assertEqual(len(cam["counts"]), 22)                                         # 21 open publishers and Georgia's keyed 511
+        self.assertEqual(len(cam["counts"]), 27)                                         # 26 open publishers and Georgia's keyed 511
         self.assertNotIn("kga", cam["needs_key"])
-        self.assertEqual(len(cam["needs_key"]), 11)
+        self.assertEqual(len(cam["needs_key"]), 17)
         src = [s[0] for s in cam["sources"]]
         by = {src[c[5]]: c for c in cam["cameras"]}
         self.assertEqual(by["nyc"], ["4f8c", -73.97922, 40.7718, "Central Park West @ 65 St", "Manhattan", 0, "4f8c/image", "", ""])
@@ -287,7 +304,13 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(by["quebec"][6:], ["", "", "https://www.quebec511.info/Carte/Fenetres/FenetreVideo.html?id=3887"])
         self.assertEqual(by["hongkong"][3], "Aberdeen Praya Road near Fish Market")
         self.assertEqual(by["nz"][0], "714")
-        self.assertEqual(by["kga"][6], "186")                             # only the enabled view
+        self.assertEqual(by["kga"][6], "186")
+        self.assertEqual(by["alabama"][6:], ["1574/snapshot.jpg", "https://cdn3.wowza.com/x/playlist.m3u8", "https://www.algotraffic.com?cameraId=1574"])
+        self.assertEqual(by["ottawa"][3:7], ["Hwy 417 near Pinecrest Rd", "Ontario MTO, Ottawa", by["ottawa"][5], "2009"])
+        self.assertEqual(by["kentucky"][6], "milestone/CCTV_05_71_0103.jpg")
+        self.assertEqual(by["illinois"][6], "IL-1.jpg")                          # pictures IDOT marks too old are left out
+        self.assertEqual(by["missouri"][7], "https://6ae605e8ad364.streamlock.net/live/100.stream/playlist.m3u8")   # its closed proxy links are not
+        self.assertEqual(by["southdakota"][6], ["CSDATY/1/latest.jpg", "CSDATY/0/latest.jpg"])                             # only the enabled view
         for c in cam["cameras"]:                                          # every picture and stream is on its publisher's https host
             self.assertEqual(len(c), 9)
             for im in ([c[6]] if isinstance(c[6], str) else c[6]):
